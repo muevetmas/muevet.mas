@@ -55,7 +55,11 @@ function prepararHoja() {
   libro.setSpreadsheetTimeZone(ZONA);
   hoja_('Visitas');
   hoja_('Pruebas');
-  const r = libro.getSheetByName('Resumen') || libro.insertSheet('Resumen', 0);
+  /* Quita la pestaña vacía que trae toda hoja nueva */
+  libro.getSheets().forEach(function (s) {
+    if (/^(Hoja 1|Sheet1)$/.test(s.getName()) && s.getLastRow() === 0 && libro.getSheets().length > 1) libro.deleteSheet(s);
+  });
+  const r =libro.getSheetByName('Resumen') || libro.insertSheet('Resumen', 0);
   r.clear();
   const L = function (nombre) { return columna_(COLS.indexOf(nombre) + 1); };
   const rango = function (nombre) { return 'Visitas!' + L(nombre) + '2:' + L(nombre); };
