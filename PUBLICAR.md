@@ -23,6 +23,8 @@ hasta que todo lo de esta lista esté hecho** y Víctor haya dicho «publica».
 - [ ] `?v=` de CSS y JS con la fecha del deploy (GitHub Pages cachea).
 - [ ] Envío real del cuestionario con la casilla marcada: fila en la hoja y
       email recibido.
+- [ ] Visitas: con la URL en `muevet-visitas`, una visita con
+      `?probar-visitas` llega a la pestaña «Pruebas» de la hoja de visitas.
 - [ ] Vídeos con reduced-motion y Save-Data: póster + botón «Ver».
 - [ ] Honestidad: sin precios, sin testimonios, sin promesas de resultado,
       sin datos de salud, sin nada de la app; la app MUEVET+ solo como «Próximamente».
