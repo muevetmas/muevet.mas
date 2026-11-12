@@ -349,6 +349,7 @@
       };
       sound.addEventListener('click', () => {
         const on = sound.getAttribute('aria-pressed') !== 'true';
+        dispatchEvent(new CustomEvent('muevet:toque', { detail: on ? 'Sonido activado' : 'Sonido silenciado' }));
         setSound(on);
         if (on) {
           if (play) play.hidden = true;
@@ -419,17 +420,18 @@
     const fromEvent = (e) => { const r = cmp.getBoundingClientRect(); set(((e.clientX - r.left) / r.width) * 100); };
     let dragging = false, pending = null;
     const capture = (id) => { try { cmp.setPointerCapture(id); } catch (err) { /* puntero ya liberado */ } };
+    const avisa = () => dispatchEvent(new CustomEvent('muevet:toque', { detail: 'Comparador' }));
     cmp.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
       if (e.pointerType === 'mouse') {
-        dragging = true; cmp.classList.add('is-drag'); capture(e.pointerId); fromEvent(e);
+        dragging = true; cmp.classList.add('is-drag'); capture(e.pointerId); fromEvent(e); avisa();
       } else pending = { id: e.pointerId, x: e.clientX, y: e.clientY };
     });
     cmp.addEventListener('pointermove', (e) => {
       if (dragging) { fromEvent(e); return; }
       if (pending && e.pointerId === pending.id) {
         const dx = Math.abs(e.clientX - pending.x), dy = Math.abs(e.clientY - pending.y);
-        if (dx > 6 && dx > dy) { dragging = true; cmp.classList.add('is-drag'); capture(e.pointerId); fromEvent(e); pending = null; }
+        if (dx > 6 && dx > dy) { dragging = true; cmp.classList.add('is-drag'); capture(e.pointerId); fromEvent(e); pending = null; avisa(); }
         else if (dy > 10) pending = null;
       }
     });
@@ -440,6 +442,7 @@
     cmp.addEventListener('pointerup', end);
     cmp.addEventListener('pointercancel', end);
     range.addEventListener('input', () => set(+range.value));
+    range.addEventListener('change', avisa);
     set(50);
     /* Pista una sola vez: el asa se asoma a cada lado */
     if (!reduced && 'IntersectionObserver' in window) {
@@ -544,6 +547,7 @@
       const falta = validate();
       if (falta.length) {
         status.textContent = `Falta ${falta.join(' · ')}.`;
+        dispatchEvent(new CustomEvent('muevet:form', { detail: 'Incompleto' }));
         const primero = form.querySelector('.is-error input, .is-error textarea');
         if (primero) primero.focus({ preventScroll: false });
         return;
@@ -560,12 +564,180 @@
         doneTitle.textContent = nombre ? `Gracias, ${nombre}.` : 'Gracias.';
         form.hidden = true;
         done.hidden = false;
+        dispatchEvent(new CustomEvent('muevet:form', { detail: 'Enviado' }));
         done.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
       } catch {
         submit.disabled = false;
         submit.innerHTML = etiqueta;
         status.textContent = 'No se ha podido enviar. Escríbeme por Instagram y lo vemos.';
+        dispatchEvent(new CustomEvent('muevet:form', { detail: 'Error al enviar' }));
       }
     });
   }
+
+  /* ════ Visitas: analítica propia, anónima y sin cookies (VISITAS.md) ════
+     Una fila por visita en una hoja de Google: de dónde viene, qué dispositivo,
+     qué secciones ve, hasta dónde baja, qué toca y si envía el cuestionario.
+     No guarda nada en el dispositivo de quien visita, no recoge la IP ni lo que
+     se escribe en el cuestionario, y respeta «no rastrear» (GPC / Do Not Track). */
+  const visitasURL = ($('meta[name="muevet-visitas"]') || {}).content || '';
+  (() => {
+    if (!visitasURL) return;
+    if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+    const qs = new URLSearchParams(location.search);
+    /* Tus propias visitas no cuentan: abre una vez muevetmas.com/?no-contar en tu móvil
+       (y ?contar para volver a contarlas). Solo se guarda en el dispositivo que abre ese enlace. */
+    let excluido = false;
+    try {
+      if (qs.has('no-contar')) localStorage.setItem('muevet-no-contar', '1');
+      if (qs.has('contar')) localStorage.removeItem('muevet-no-contar');
+      excluido = localStorage.getItem('muevet-no-contar') === '1';
+    } catch (e) { /* sin almacenamiento: se cuenta */ }
+    const probar = qs.has('probar-visitas');
+    const ua = navigator.userAgent || '';
+    const robot = navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit/i.test(ua);
+    const local = /^(localhost|127\.|\[::1\])/.test(location.hostname);
+    if (robot || (!probar && (excluido || local))) return;   // ?probar-visitas va a la pestaña «Pruebas»
+
+    const azar = () => {
+      try { return [...crypto.getRandomValues(new Uint8Array(10))].map((b) => (b % 36).toString(36)).join(''); }
+      catch (e) { return Math.random().toString(36).slice(2, 12); }
+    };
+    const id = azar() + Date.now().toString(36).slice(-6);
+
+    /* De dónde viene */
+    const clasifica = (s) => {
+      if (!s) return '';
+      if (/instagram|^ig$/.test(s)) return 'Instagram';
+      if (/facebook|^fb$/.test(s)) return 'Facebook';
+      if (/whatsapp|wa\.me/.test(s)) return 'WhatsApp';
+      if (/(^|\.)google\.|^google$/.test(s)) return 'Google';
+      if (/(^|\.)bing\./.test(s)) return 'Bing';
+      if (/tiktok/.test(s)) return 'TikTok';
+      if (/linkedin|lnkd/.test(s)) return 'LinkedIn';
+      if (/^t\.co$|twitter|^x\.com$/.test(s)) return 'X';
+      if (/muevetmas\.com$/.test(s)) return 'La propia web';
+      return s;
+    };
+    let host = '';
+    try { host = d.referrer ? new URL(d.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) { host = ''; }
+    const fuente = (qs.get('utm_source') || '').toLowerCase().slice(0, 40);
+    const origen = clasifica(fuente) || clasifica(host) || (/Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV/.test(ua) ? 'Facebook' : 'Directo');
+
+    /* Qué dispositivo (solo la categoría) */
+    const iphone = /iPhone|iPod/.test(ua);
+    const ipad = !iphone && (/iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+    const sistema = iphone ? 'iOS' : ipad ? 'iPadOS' : /Android/.test(ua) ? 'Android'
+      : /Mac OS X|Macintosh/.test(ua) ? 'macOS' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'Otro';
+    const tactil = matchMedia('(pointer: coarse)').matches;
+    const dispositivo = iphone || /Android.*Mobile/.test(ua) ? 'Móvil' : ipad ? 'Tablet'
+      : !tactil ? 'Ordenador' : Math.min(screen.width, screen.height) >= 600 ? 'Tablet' : 'Móvil';
+    const navegador = /Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV/.test(ua) ? 'Facebook' : /EdgA?\/|Edg\//.test(ua) ? 'Edge'
+      : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung' : /CriOS|Chrome\//.test(ua) ? 'Chrome'
+      : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Otro';
+    let zona = '';
+    try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { zona = ''; }
+
+    /* Qué secciones ve, en orden: cuentan al cruzar el centro de la pantalla */
+    const zonas = [['#top', 'Portada'], ['.dawn', 'Manifiesto'], ['.compare', 'Comparador'], ['#medir', 'Medir'],
+      ['#entrena', 'Entrenar'], ['#corre', 'Correr'], ['#app', 'App'], ['#instagram', 'Instagram'],
+      ['#applyForm', 'Cuestionario'], ['.faq-wrap', 'FAQ'], ['.foot', 'Pie'], ['.doc', 'Página legal']];
+    const vistas = [];
+    const ve = (nombre) => { if (!vistas.includes(nombre)) vistas.push(nombre); };
+    if ('IntersectionObserver' in window) {
+      const banda = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) ve(e.target.dataset.zona); }),
+        { rootMargin: '-45% 0px -45% 0px' });
+      const borde = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) ve(e.target.dataset.zona); }),
+        { threshold: 0.3 });
+      zonas.forEach(([sel, nombre]) => {
+        const el = $(sel);
+        if (!el) return;
+        el.dataset.zona = nombre;
+        (sel === '.foot' || sel === '.faq-wrap' ? borde : banda).observe(el);
+      });
+    }
+
+    /* Hasta dónde baja */
+    let hasta = 0, tick = false;
+    const mide = () => {
+      tick = false;
+      const total = d.documentElement.scrollHeight;
+      if (total > 0) hasta = Math.max(hasta, Math.min(100, Math.round(((scrollY + innerHeight) / total) * 100)));
+    };
+    mide();
+    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(mide); } }, { passive: true });
+
+    /* Cuánto tiempo, solo con la página delante */
+    let activo = 0, desde = d.hidden ? 0 : performance.now();
+    const tiempo = () => Math.round((activo + (desde ? performance.now() - desde : 0)) / 1000);
+
+    /* Qué toca */
+    const toques = new Map();
+    const toque = (n) => { if (n) toques.set(n, (toques.get(n) || 0) + 1); };
+    addEventListener('muevet:toque', (e) => toque(e.detail));
+    const zonaDe = (el) => {
+      if (el.closest('#nav')) return 'barra';
+      if (el.closest('#menu')) return 'menú';
+      if (el.closest('#stickyCta')) return 'botón fijo';
+      const z = el.closest('[data-zona]');
+      return z ? z.dataset.zona.toLowerCase() : 'web';
+    };
+    d.addEventListener('click', (e) => {
+      const el = e.target.closest && e.target.closest('a, button, summary');
+      if (!el) return;
+      const href = el.getAttribute('href') || '';
+      const z = zonaDe(el);
+      let n = '';
+      if (/^(index\.html)?#contacto$/.test(href)) n = `Valoración (${z})`;
+      else if (href.includes('chat.whatsapp.com')) n = `WhatsApp RUN+ (${z})`;
+      else if (href.includes('ig.me')) n = `Instagram DM (${z})`;
+      else if (href.includes('instagram.com')) n = `Instagram (${z})`;
+      else if (href.startsWith('mailto:')) n = `Email (${z})`;
+      else if (href.includes('privacidad.html')) n = `Privacidad (${z})`;
+      else if (href.includes('aviso-legal.html')) n = `Aviso legal (${z})`;
+      else if (/^(index\.html)?#/.test(href) || href === 'index.html') n = `${z === 'barra' ? 'Barra' : z === 'menú' ? 'Menú' : 'Enlace'}: ${el.textContent.trim().slice(0, 30)}`;
+      else if (el.id === 'navToggle') n = el.getAttribute('aria-expanded') === 'true' ? '' : 'Abre el menú';
+      else if (el.classList.contains('clip-play')) n = `Ver vídeo (${z})`;
+      else if (el.matches('summary') && el.closest('.faq')) n = el.closest('details').open ? '' : `FAQ: ${el.textContent.trim().slice(0, 60)}`;
+      toque(n);
+    }, true);
+
+    /* El cuestionario: solo el estado y qué le interesa, nunca lo que escribe */
+    let cuestionario = '';
+    const formV = $('#applyForm');
+    if (formV) {
+      formV.addEventListener('focusin', () => { if (!cuestionario) cuestionario = 'Empezado'; });
+      formV.addEventListener('change', () => { if (!cuestionario) cuestionario = 'Empezado'; });
+    }
+
+    /* Envío: una fila por visita que se va completando (mismo identificador) */
+    let n = 0, ultimo = '';
+    const enviar = () => {
+      const marcado = cuestionario && formV ? formV.querySelector('input[name="interes"]:checked') : null;
+      const interes = marcado ? marcado.value : '';
+      const datos = new URLSearchParams({
+        v: id, n: String(++n), pagina: location.pathname || '/', origen,
+        ref: host && clasifica(host) === host ? host : '', campana: (qs.get('utm_campaign') || '').slice(0, 60),
+        dispositivo, sistema, navegador, idioma: (navigator.language || '').slice(0, 5), zona, pantalla: String(innerWidth),
+        secciones: vistas.join(' › '), hasta: String(hasta), tiempo: String(tiempo()),
+        toques: [...toques].map(([k, c]) => (c > 1 ? `${k} ×${c}` : k)).join(' · '),
+        cuestionario, interes, prueba: probar ? '1' : ''
+      });
+      const firma = datos.toString().replace(/(^|&)n=\d+/, '');
+      if (firma === ultimo) return;   // nada nuevo desde el último envío
+      ultimo = firma;
+      try {
+        fetch(visitasURL, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, body: datos }).catch(() => {});
+      } catch (e) {
+        try { navigator.sendBeacon && navigator.sendBeacon(visitasURL, datos); } catch (err) { /* sin red */ }
+      }
+    };
+    addEventListener('muevet:form', (e) => { cuestionario = e.detail; if (e.detail === 'Enviado') enviar(); });
+    d.addEventListener('visibilitychange', () => {
+      if (d.hidden) { if (desde) { activo += performance.now() - desde; desde = 0; } enviar(); }
+      else desde = performance.now();
+    });
+    addEventListener('pagehide', () => { if (!d.hidden) enviar(); });
+    setTimeout(enviar, 8000);
+  })();
 })();
