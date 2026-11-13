@@ -96,3 +96,20 @@ en la hoja (conviene, como prueba del consentimiento), la columna
 `privacidad` tiene que estar en la lista `cols` del script **desplegado**:
 añádela como arriba y vuelve a desplegar. Si no la añades, el envío funciona
 igual y simplemente no se guarda esa columna.
+
+## 6. Copia en MUEVET+ Gestión (desde el 13-11-2026)
+
+Además de la hoja y el email, cada envío entra solo en **MUEVET+ Gestión**
+(`gestion.muevetmas.com`) como lead nuevo, con origen «web». Lo hace
+`GESTION_ENDPOINT` en `assets/js/main.js`: va en paralelo y sin esperar, así
+que si Gestión fallara, la hoja y el email llegan igual.
+
+Gestión solo acepta estos envíos si vienen de `muevetmas.com`, llevan la
+casilla de privacidad marcada y no pasan de 3 por hora desde la misma
+conexión ni de 40 al día. Si la persona ya existe (mismo email o teléfono), no
+se duplica: se añade una nota en su ficha. El código vive en
+`~/Developer/muevet-gestion` (`src/worker.js`, función `lead`).
+
+Si cambias los nombres de las preguntas, avisa: Gestión lee `nombre`, `email`,
+`contacto`, `interes`, `punto`, `objetivo`, `intentos`, `dias`, `cuando` y
+`privacidad`.

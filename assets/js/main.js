@@ -495,6 +495,9 @@
 
   /* ════ Cuestionario → Google Apps Script → hoja + email ════ */
   const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycby967xzDwrXaPFTkq5bqcqe8QCk191A_0UxeHpP8W0BaCLqIhHf3NlOyOo9Fk44uWxVWg/exec';
+  /* Copia en MUEVET+ Gestión (la herramienta de Víctor): va aparte y sin esperar,
+     así que si falla, la hoja y el email siguen igual (FORMULARIO.md §6). */
+  const GESTION_ENDPOINT = 'https://gestion.muevetmas.com/api/lead';
 
   const form = $('#applyForm');
   if (form) {
@@ -558,6 +561,9 @@
       submit.textContent = 'Enviando…';
       const datos = new URLSearchParams(new FormData(form));
       datos.append('fecha', new Date().toLocaleString('es-ES'));
+      try {
+        fetch(GESTION_ENDPOINT, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, body: new URLSearchParams(datos) }).catch(() => {});
+      } catch { /* la copia nunca frena el envío */ }
       try {
         await fetch(FORM_ENDPOINT, { method: 'POST', mode: 'no-cors', body: datos });
         const nombre = form.elements.nombre.value.trim().split(/\s+/)[0];
