@@ -723,7 +723,7 @@
       const interes = marcado ? marcado.value : '';
       const datos = new URLSearchParams({
         v: id, n: String(++n), pagina: location.pathname || '/', origen,
-        ref: host && clasifica(host) === host ? host : '', campana: (qs.get('utm_campaign') || '').slice(0, 60),
+        ref: host && clasifica(host) === host ? host : '', campana: (qs.get('utm_campaign') || qs.get('de') || '').slice(0, 60),   // ?de= es la marca de la página de entrenadores
         dispositivo, sistema, navegador, idioma: (navigator.language || '').slice(0, 5), zona, pantalla: String(innerWidth),
         secciones: vistas.join(' › '), hasta: String(hasta), tiempo: String(tiempo()),
         toques: [...toques].map(([k, c]) => (c > 1 ? `${k} ×${c}` : k)).join(' · '),
