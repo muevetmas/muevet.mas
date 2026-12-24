@@ -27,7 +27,15 @@
 <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/main.css?v=2026-11-12a">
-<link rel="stylesheet" href="assets/css/lista.css?v=2026-12-24a">
+<link rel="stylesheet" href="assets/css/lista.css?v=2026-12-25a">
+<!-- ¿Puede ir el móvil en 3D? Se decide antes de pintar, para que nada salte. No va con «reducir movimiento», ahorro de datos,
+     conexión muy lenta o sin WebGL 2: queda el móvil plano. -->
+<script>
+(function(){ try{
+  var r=document.documentElement, c=navigator.connection||{};
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches && !c.saveData && !/2g/.test(c.effectiveType||'') && window.WebGL2RenderingContext && window.IntersectionObserver && window.ResizeObserver) r.classList.add('va-3d');
+}catch(e){} })();
+</script>
 </head>
 <body class="lista-page">
 <!-- LA LISTA DE LA APP (24-dic-2026). La web completa (medir, entrenar, correr, cuestionario) está guardada tal cual
@@ -35,6 +43,7 @@
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></symbol>
+  <symbol id="i-gira" viewBox="0 0 24 24"><path d="M3 12c0-2.2 4-4 9-4s9 1.8 9 4-4 4-9 4M14.5 13.2 11.8 16l2.7 2.8"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10.3-6.4a.8.8 0 0 0 0-1.4L9.2 4.9a.8.8 0 0 0-1.2.7Z"/></symbol>
 </svg>
 
@@ -50,46 +59,49 @@
 </header>
 
 <main id="main">
+<div class="li-viaje" id="viaje">
+<!-- El móvil en 3D: un solo lienzo pegado a la pantalla; cada [data-escena] le guarda un hueco y dice qué pantalla enseña.
+     Las posturas están en assets/js/fuente/movil3d.js (POSES). -->
+<div class="li-escenario" id="escenario" aria-hidden="true"><canvas class="li-lienzo" id="lienzo"></canvas></div>
 
 <!-- ═══ NOCHE · el correo y la app ═══ -->
-<section class="li-hero tone-dark" id="top" aria-labelledby="h-hero">
+<section class="li-hero tone-dark" id="top" data-escena="portada" aria-labelledby="h-hero">
   <div class="wrap li-hero-in">
     <div class="li-copy">
       <h1 id="h-hero" class="d1 li-title">Deja de entrenar <em>a&nbsp;ciegas.</em></h1>
       <p class="li-sub">La app que te dice cómo llegas hoy, guarda lo que levantas y te enseña si de verdad mejoras. <strong>Muy pronto en la App Store.</strong></p>
 
-      <div class="li-alta" id="apuntate">
-        <form class="li-form" id="listaForm" novalidate>
+      <div class="li-alta" id="apuntate" data-lista>
+        <form class="li-form" novalidate>
           <label class="li-label" for="l-email">Deja tu correo y te mando el enlace el día que salga.</label>
           <div class="li-campo">
             <input id="l-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="160" placeholder="Tu correo" aria-describedby="listaNota listaEstado" required>
-            <button class="btn" type="submit" id="listaBoton">Avísame</button>
+            <button class="btn" type="submit">Avísame</button>
           </div>
           <p class="li-trampa" aria-hidden="true"><label>No rellenes esto <input name="web" type="text" tabindex="-1" autocomplete="off"></label></p>
           <p class="li-estado" id="listaEstado" role="status" aria-live="polite"></p>
-          <p class="li-nota" id="listaNota"><span id="listaPermiso">Te escribo solo por la app: cuándo sale y cómo entrar. Te borras cuando quieras.</span> <a href="privacidad.html#lista">Privacidad</a></p>
+          <p class="li-nota" id="listaNota"><span class="li-permiso">Te escribo solo por la app: cuándo sale y cómo entrar. Te borras cuando quieras.</span> <a href="privacidad.html#lista">Privacidad</a></p>
         </form>
-        <div class="li-hecho" id="listaHecho" tabindex="-1" hidden>
+        <div class="li-hecho" tabindex="-1" hidden>
           <p class="li-hecho-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Hecho.</p>
-          <p class="li-hecho-x">El día que salga MUEVET+ te llega el enlace a <strong id="listaCorreo"></strong>.</p>
+          <p class="li-hecho-x">El día que salga MUEVET+ te llega el enlace a <strong class="li-correo"></strong>.</p>
         </div>
         <noscript><p class="li-estado">Para apuntarte hace falta JavaScript. También puedes escribirme por Instagram: @muevet.mas.</p></noscript>
       </div>
     </div>
 
-    <!-- ▓▓ LA APP — EDITABLE: assets/img/lista/app.mp4 + app-poster.jpg ▓▓ -->
-    <div class="li-app">
+    <!-- El móvil plano: se ve mientras llega el 3D y se queda si no puede ir -->
+    <div class="li-app li-hueco">
       <div class="phone">
         <div class="clip-frame phone-screen">
           <picture class="clip-poster">
-            <img src="assets/img/lista/app-poster.jpg" width="552" height="1194" decoding="async" alt="La app MUEVET+: readiness 83, «Hoy puedes apretar», y los hábitos del día.">
+            <img src="assets/img/lista/hoy.jpg" width="552" height="1194" decoding="async" alt="La app MUEVET+: readiness 83, «Hoy puedes apretar», y los hábitos del día.">
           </picture>
-          <video class="clip-video" width="552" height="1194" muted loop playsinline preload="none" aria-label="La app MUEVET+ en uso: cómo llegas hoy, una serie de peso muerto y la evolución.">
-            <source src="assets/img/lista/app.mp4" type="video/mp4">
-          </video>
-          <button class="clip-play" type="button" hidden><svg class="ico"><use href="#i-play"/></svg>Ver · 10 s</button>
+          <video class="clip-video" width="552" height="1194" muted loop playsinline preload="none" data-src="assets/img/lista/hoy.mp4" aria-label="La app MUEVET+ en uso: cómo llegas hoy y los hábitos del día."></video>
+          <button class="clip-play" type="button" hidden><svg class="ico"><use href="#i-play"/></svg>Ver · 6 s</button>
         </div>
       </div>
+      <p class="li-gira" aria-hidden="true"><svg class="ico"><use href="#i-gira"/></svg>Gíralo</p>
     </div>
   </div>
 </section>
@@ -97,24 +109,125 @@
 <!-- ═══ AMANECER ═══ -->
 <div class="fade fade-n2d" aria-hidden="true"></div>
 
-<section class="li-tres tone-day" aria-labelledby="h-tres">
+<section class="li-saber tone-day" data-escena="saber" aria-labelledby="h-saber">
   <div class="wrap">
-    <h2 id="h-tres" class="d2" data-rv>Entrenar es <em>saber.</em></h2>
-    <ul class="li-filas">
-      <li data-rv><h3>Cómo llegas hoy</h3><p>Contestas unas preguntas por la mañana y sabes si toca apretar o aflojar.</p></li>
-      <li data-rv><h3>Lo que levantas</h3><p>Cada serie se queda guardada. La próxima vez ya sabes de dónde partes.</p></li>
-      <li data-rv><h3>Si de verdad mejoras</h3><p>Te mides, te vuelves a medir y ves cuánto has cambiado.</p></li>
-    </ul>
-    <div class="li-fin" data-rv>
-      <p class="li-fin-t">Los de la lista se enteran primero.</p>
-      <a class="btn btn-lg btn-ink" href="#apuntate" id="listaSubir">Quiero que me avises</a>
+    <div class="li-hueco" aria-hidden="true"></div>
+    <div class="li-esc-t"><h2 id="h-saber" class="d2">Entrenar es <em>saber.</em></h2></div>
+  </div>
+</section>
+
+<!-- ▓▓ LO QUE TE DA LA APP — cada uno: assets/img/lista/<escena>.mp4 + .jpg ▓▓ -->
+<section class="li-esc va-dcha tone-day" data-escena="hoy">
+  <div class="wrap">
+    <div class="li-hueco" aria-hidden="true"></div>
+    <div class="li-esc-t">
+      <h3>Cómo llegas hoy</h3>
+      <p>Contestas unas preguntas por la mañana y sabes si toca apretar o aflojar.</p>
+    </div>
+  </div>
+</section>
+
+<section class="li-esc  tone-day" data-escena="entrenar">
+  <div class="wrap">
+    <div class="li-hueco" aria-hidden="true"></div>
+    <div class="li-esc-t">
+      <h3>Lo que levantas</h3>
+      <p>Cada serie se queda guardada. La próxima vez ya sabes de dónde partes.</p>
+    </div>
+  </div>
+</section>
+
+<section class="li-esc va-dcha tone-day" data-escena="habitos">
+  <div class="wrap">
+    <div class="li-hueco" aria-hidden="true"></div>
+    <div class="li-esc-t">
+      <h3>Lo que repites</h3>
+      <p>Eliges tus hábitos y ves cuántos días seguidos los llevas cumpliendo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="li-esc  tone-day" data-escena="objetivo">
+  <div class="wrap">
+    <div class="li-hueco" aria-hidden="true"></div>
+    <div class="li-esc-t">
+      <h3>Lo que te falta</h3>
+      <p>Le pones números y fecha a lo que quieres. Ves cuánto te queda.</p>
+    </div>
+  </div>
+</section>
+
+<section class="li-esc va-dcha tone-day" data-escena="analisis">
+  <div class="wrap">
+    <div class="li-hueco" aria-hidden="true"></div>
+    <div class="li-esc-t">
+      <h3>Lo que descuidas</h3>
+      <p>Las series que lleva cada músculo, y cuál has dejado de lado.</p>
+    </div>
+  </div>
+</section>
+
+<section class="li-esc  tone-day" data-escena="evolucion">
+  <div class="wrap">
+    <div class="li-hueco" aria-hidden="true"></div>
+    <div class="li-esc-t">
+      <h3>Si de verdad mejoras</h3>
+      <p>Te mides, te vuelves a medir y ves cuánto has cambiado.</p>
+    </div>
+  </div>
+</section>
+
+<section class="li-mas tone-day" data-escena="mas" aria-labelledby="h-mas">
+  <div class="wrap">
+    <div class="li-hueco" data-fijo aria-hidden="true"></div>
+    <div class="li-mas-t">
+      <h2 id="h-mas" class="d3" data-rv>Y todo esto.</h2>
+      <ul class="li-mas-lista">
+        <li data-rv><h3>Resistencia</h3><p>Siete zonas para correr a tu ritmo, sacadas de tu propia prueba.</p></li>
+        <li data-rv><h3>Medidas del cuerpo</h3><p>Pliegues, perímetros y diámetros, y si el cambio es real o cabe en el error de medida.</p></li>
+        <li data-rv><h3>Nutrición</h3><p>Tus cifras y las de hoy, una al lado de la otra.</p></li>
+        <li data-rv><h3>Ciclo menstrual</h3><p>Lo apuntas si quieres. Solo lo ves tú.</p></li>
+        <li data-rv><h3>Partidos y carreras</h3><p>Los días que quedan, siempre a la vista.</p></li>
+        <li data-rv><h3>Tu entrenador</h3><p>Te manda las sesiones a la app. Tú decides qué ve.</p></li>
+        <li data-rv><h3>MUEVET+ IA</h3><p>Te explica tus propios datos. Solo si tú la aceptas.</p></li>
+        <li data-rv><h3>Informe en PDF</h3><p>Tu perfil, para enseñárselo a quien quieras.</p></li>
+        <li data-rv><h3>Tus datos</h3><p>Te los llevas o los borras cuando quieras.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="fade fade-d2n" aria-hidden="true"></div>
+
+<!-- ═══ NOCHE · otra vez el correo ═══ -->
+<section class="li-final tone-dark" data-escena="final" aria-labelledby="h-final">
+  <div class="wrap">
+    <div class="li-hueco" aria-hidden="true"></div>
+    <div class="li-fin-in">
+      <h2 id="h-final" class="d2 li-fin-t">Los de la lista se enteran <em>primero.</em></h2>
+      <div class="li-alta" id="apuntate-abajo" data-lista>
+        <form class="li-form" novalidate>
+          <label class="li-label" for="l-email-2">Deja tu correo y te mando el enlace el día que salga.</label>
+          <div class="li-campo">
+            <input id="l-email-2" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="160" placeholder="Tu correo" aria-describedby="listaNota2 listaEstado2" required>
+            <button class="btn" type="submit">Avísame</button>
+          </div>
+          <p class="li-trampa" aria-hidden="true"><label>No rellenes esto <input name="web" type="text" tabindex="-1" autocomplete="off"></label></p>
+          <p class="li-estado" id="listaEstado2" role="status" aria-live="polite"></p>
+          <p class="li-nota" id="listaNota2"><span class="li-permiso">Te escribo solo por la app: cuándo sale y cómo entrar. Te borras cuando quieras.</span> <a href="privacidad.html#lista">Privacidad</a></p>
+        </form>
+        <div class="li-hecho" tabindex="-1" hidden>
+          <p class="li-hecho-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Hecho.</p>
+          <p class="li-hecho-x">El día que salga MUEVET+ te llega el enlace a <strong class="li-correo"></strong>.</p>
+        </div>
+        <noscript><p class="li-estado">Para apuntarte hace falta JavaScript. También puedes escribirme por Instagram: @muevet.mas.</p></noscript>
+      </div>
       <p class="li-quien">La hago yo, Víctor Blanco. Graduado en CAFYD y antropometrista ISAK nivel&nbsp;1.</p>
     </div>
   </div>
 </section>
+</div>
 </main>
-
-<div class="fade fade-d2n" aria-hidden="true"></div>
 
 <footer class="foot tone-dark">
   <div class="wrap foot-in">
@@ -132,7 +245,7 @@
   <div class="foot-mark" aria-hidden="true">MUEVET<span>+</span></div>
 </footer>
 
+<script src="assets/js/lista.js?v=2026-12-25a" defer></script>
 <script src="assets/js/main.js?v=2026-12-24a" defer></script>
-<script src="assets/js/lista.js?v=2026-12-24a" defer></script>
 </body>
 </html>

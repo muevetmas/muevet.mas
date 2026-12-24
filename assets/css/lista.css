@@ -1,10 +1,30 @@
 /* ════════════════════════════════════════════════════════════════
    MUEVET+ · la lista de la app (portada desde dic-2026). Usa los tokens y
-   piezas de main.css (tonos, .d1/.d2, .btn, .phone, .clip-*, fundidos, pie);
+   piezas de main.css (tonos, .d1/.d2/.d3, .btn, .phone, .clip-*, fundidos, pie);
    aquí solo va lo propio. Pensada primero para el navegador de Instagram en
    un iPhone: título, correo y botón se ven sin bajar, y el móvil asoma.
+
+   Dos maneras de verse:
+   · html.va-3d  → el móvil en 3D (assets/js/movil3d.js) acompaña la página: cada apartado le guarda un hueco (.li-hueco)
+   · sin la clase → sin WebGL, con «reducir movimiento» o con ahorro de datos: el móvil plano arriba y los apartados en filas
    ════════════════════════════════════════════════════════════════ */
-.li-hero{ position:relative; isolation:isolate; overflow:hidden; padding:calc(88px + env(safe-area-inset-top, 0px)) 0 0 }
+
+/* ══ El viaje y el lienzo del 3D ══
+   El lienzo va pegado a la pantalla, por encima de los fondos y por debajo de los textos. Deja pasar el dedo hacia arriba
+   y hacia abajo (pan-y): solo el gesto de lado gira el móvil. */
+.li-viaje{ position:relative }
+.li-escenario{ display:none }
+.va-3d .li-escenario{ display:block; position:sticky; top:0; z-index:1; height:100vh; height:100lvh; margin-bottom:-100vh; margin-bottom:-100lvh; overflow:hidden; pointer-events:none }
+.li-lienzo{ display:block; width:100%; height:100%; opacity:0; pointer-events:auto; touch-action:pan-y pinch-zoom; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; transition:opacity .6s var(--ease-out) }
+.lista-3d .li-lienzo{ opacity:1 }
+.li-lienzo.encima{ cursor:grab }
+.li-lienzo.cogido{ cursor:grabbing }
+.li-cinta{ position:absolute; left:0; top:0; width:2px; height:2px; opacity:.01; pointer-events:none }
+.va-3d .foot{ z-index:2; background:none }   /* el lienzo sigue pegado al llegar al pie: el pie, por encima, para que sus enlaces se toquen */
+.va-3d .li-copy, .va-3d .li-esc-t, .va-3d .li-mas-t, .va-3d .li-fin-in{ position:relative; z-index:2 }
+
+/* ══ La portada ══ */
+.li-hero{ position:relative; overflow:hidden; padding:calc(88px + env(safe-area-inset-top, 0px)) 0 0 }
 .li-hero-in{ display:grid; gap:40px }
 .li-copy{ display:grid; gap:18px; min-width:0 }
 .li-title{ max-width:10ch }
@@ -12,7 +32,8 @@
 .li-sub strong{ color:var(--snow); font-weight:560 }
 
 /* El correo: una cápsula con el botón dentro */
-.li-alta{ margin-top:6px; max-width:480px; scroll-margin-top:96px }
+.li-alta{ max-width:480px; scroll-margin-top:96px }
+.li-copy .li-alta{ margin-top:6px }
 .li-form{ display:grid; gap:12px }
 .li-label{ font-family:var(--display); font-weight:560; font-size:17px; line-height:1.35; letter-spacing:-.012em; text-wrap:balance }
 .li-campo{ display:flex; align-items:center; gap:6px; padding:6px; border-radius:999px; background:rgba(255,255,255,.08); box-shadow:inset 0 0 0 1px rgba(255,255,255,.2); transition:box-shadow .2s ease, background-color .2s ease }
@@ -38,32 +59,88 @@
 .motion .li-hecho-t .ico{ stroke-dasharray:24; animation:li-traza .5s .12s var(--ease-io) both }
 @keyframes li-traza{ from{ stroke-dashoffset:24 } to{ stroke-dashoffset:0 } }
 
-/* La app: un móvil sobre su propio halo */
+/* El móvil plano: lo que se ve mientras llega el 3D, y lo que se queda si no puede llegar */
 .li-app{ position:relative; display:grid; justify-items:center; perspective:1500px }
-.li-app::before{ content:''; position:absolute; z-index:-1; left:50%; top:0; width:150vw; max-width:900px; aspect-ratio:1; transform:translateX(-50%); background:radial-gradient(closest-side, rgba(200,224,0,.2), rgba(200,224,0,.07) 48%, transparent 76%) }
-.li-app .phone{ width:min(290px, 74vw); --ry:0deg; --rx:0deg }
-.li-app{ max-height:560px; overflow:hidden; padding-top:10px; -webkit-mask-image:linear-gradient(#000 calc(100% - 200px), transparent calc(100% - 20px)); mask-image:linear-gradient(#000 calc(100% - 200px), transparent calc(100% - 20px)) }
+.li-app::before{ content:''; position:absolute; z-index:0; left:50%; top:0; width:150vw; max-width:900px; aspect-ratio:1; transform:translateX(-50%); background:radial-gradient(closest-side, rgba(200,224,0,.2), rgba(200,224,0,.07) 48%, transparent 76%) }
+.li-app .phone{ z-index:1; width:min(290px, 74vw); --ry:0deg; --rx:0deg }
+html:not(.va-3d) .li-app{ max-height:560px; overflow:hidden; padding-top:10px; -webkit-mask-image:linear-gradient(#000 calc(100% - 200px), transparent calc(100% - 20px)); mask-image:linear-gradient(#000 calc(100% - 200px), transparent calc(100% - 20px)) }
 .li-app .clip-frame{ aspect-ratio:552/1194; background:#060606 }
 .li-app .clip-play:not([hidden]){ display:inline-flex }
+.va-3d .li-app .phone, .va-3d .li-app::before{ transition:opacity .5s var(--ease-out) }
+.lista-3d .li-app .phone, .lista-3d .li-app::before{ opacity:0 }
 .lista-page .fade-n2d{ margin-top:-1px }
+
+/* «Gíralo»: se va en cuanto alguien lo gira */
+.li-gira{ display:none }
+.va-3d .li-gira{ display:inline-flex; position:absolute; z-index:2; left:50%; bottom:-40px; align-items:center; gap:8px; transform:translateX(-50%); font-size:14px; color:var(--snow-dim); opacity:0; pointer-events:none; transition:opacity .5s 1s var(--ease-out) }
+.lista-3d.en-portada:not(.ya-girado) .li-gira{ opacity:1 }
+.lista-3d:not(.en-portada) .li-gira, .ya-girado .li-gira{ transition:opacity .25s ease }
+.li-gira .ico{ width:20px; height:20px }
 
 .motion .li-title{ animation:rise .9s var(--ease-out) both }
 .motion .li-sub{ animation:rise-fade .8s .1s var(--ease-out) both }
 .motion .li-alta{ animation:rise-fade .8s .18s var(--ease-out) both }
 
-/* Las tres frases */
-.li-tres{ padding:24px 0 clamp(72px, 11vh, 128px) }
-.li-filas{ margin-top:clamp(32px, 5vh, 56px); border-top:1px solid var(--line-2) }
-.li-filas li{ display:grid; gap:8px; padding:26px 0; border-bottom:1px solid var(--line-2) }
-.li-filas h3{ font-family:var(--display); font-weight:620; font-size:clamp(24px, 2.6vw, 34px); line-height:1.1; letter-spacing:-.026em }
-.li-filas p{ max-width:44ch; font-size:17px; line-height:1.5; color:var(--fg-dim); text-wrap:pretty }
-.li-fin{ display:grid; justify-items:start; gap:20px; margin-top:clamp(48px, 8vh, 88px) }
-.li-fin-t{ font-family:var(--display); font-weight:420; font-size:clamp(30px, 4.2vw, 48px); line-height:1.04; letter-spacing:-.028em; text-wrap:balance; max-width:16ch }
-.li-quien{ font-size:15px; color:var(--fg-dim); max-width:42ch }
+/* ══ Los apartados ══ Un título y una frase cada uno */
+.li-saber{ padding:24px 0 0 }
+.li-esc h3{ font-family:var(--display); font-weight:620; font-size:clamp(24px, 2.6vw, 34px); line-height:1.1; letter-spacing:-.026em }
+.li-esc p{ max-width:44ch; font-size:17px; line-height:1.5; color:var(--fg-dim); text-wrap:pretty }
+.li-hueco:not(.li-app){ display:none }
 
+/* Sin 3D: en filas */
+html:not(.va-3d) .li-saber{ padding-bottom:clamp(32px, 5vh, 56px) }
+html:not(.va-3d) .li-esc .wrap{ display:block }
+html:not(.va-3d) .li-esc .li-esc-t{ display:grid; gap:8px; padding:26px 0; border-top:1px solid var(--line-2) }
+
+/* Con 3D: el móvil a un lado y el texto al otro; en el teléfono, el móvil arriba y el texto debajo */
+.va-3d .li-hueco:not(.li-app){ display:block; justify-self:center; width:calc(var(--alto) * .49); height:var(--alto); max-width:100% }
+.va-3d .li-saber .wrap, .va-3d .li-esc .wrap{ display:grid; align-content:center; gap:34px; min-height:118vh; min-height:118svh; padding-top:72px }
+.va-3d .li-saber{ --alto:min(54svh, 500px); padding-top:0 }
+.va-3d .li-esc{ --alto:min(62svh, 580px) }
+.va-3d .li-saber .li-esc-t{ justify-self:center; text-align:center }
+.va-3d .li-esc-t{ display:grid; gap:10px }
+.va-3d .li-esc h3{ font-weight:560; font-size:clamp(34px, 9.4vw, 72px); line-height:1.02; letter-spacing:-.034em; text-wrap:balance }
+.va-3d .li-esc p{ font-size:clamp(18px, 1.55vw, 21px); line-height:1.45; max-width:32ch }
+
+/* ══ Y todo esto ══ */
+.li-mas{ padding:clamp(40px, 8vh, 96px) 0 clamp(72px, 11vh, 128px) }
+.li-mas-lista{ margin-top:clamp(28px, 5vh, 48px); border-top:1px solid var(--line-2) }
+.li-mas-lista li{ display:grid; gap:5px; padding:18px 0; border-bottom:1px solid var(--line-2) }
+.li-mas-lista h3{ font-family:var(--display); font-weight:600; font-size:20px; line-height:1.2; letter-spacing:-.018em }
+.li-mas-lista p{ font-size:16px; line-height:1.45; color:var(--fg-dim); text-wrap:pretty; max-width:44ch }
+.va-3d .li-mas{ --alto:min(50svh, 430px) }
+.va-3d .li-mas .wrap{ display:grid; gap:64px }
+
+/* ══ Otra vez el correo ══ */
+.li-final{ padding:24px 0 clamp(72px, 12vh, 140px) }
+.li-fin-in{ display:grid; gap:26px; min-width:0 }
+.li-fin-t{ max-width:12ch }
+.li-quien{ font-size:15px; line-height:1.5; color:var(--fg-dim); max-width:42ch }
+.va-3d .li-final{ --alto:min(58svh, 540px) }
+.va-3d .li-final .wrap{ display:grid; gap:36px }
+
+/* Pantallas bajitas (iPhone SE): móvil más pequeño, para que la frase entera se vea con él */
+@media(max-height:680px) and (max-width:899px){ .va-3d .li-esc{ --alto:47svh } .va-3d .li-saber{ --alto:48svh } .va-3d .li-saber .wrap, .va-3d .li-esc .wrap{ gap:26px } }
+@media(min-width:600px) and (max-width:899px) and (min-height:900px){ .va-3d .li-esc, .va-3d .li-saber{ --alto:min(62svh, 760px) } .va-3d .li-mas, .va-3d .li-final{ --alto:min(52svh, 640px) } }
 @media(max-width:339px){ .li-campo{ flex-direction:column; align-items:stretch; border-radius:28px } .li-campo input{ flex:none } }
+
 @media(min-width:768px){
-  .li-filas li{ grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); align-items:baseline; gap:32px; padding:32px 0 }
+  html:not(.va-3d) .li-esc .li-esc-t{ grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); align-items:baseline; gap:32px; padding:32px 0 }
+  html:not(.va-3d) .li-mas-lista{ display:grid; grid-template-columns:1fr 1fr; column-gap:48px }
+}
+/* Tableta de pie y ventanas medianas: ya en dos columnas */
+@media(min-width:900px){
+  .va-3d .li-saber .wrap, .va-3d .li-esc .wrap{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(32px, 6vw, 96px); min-height:128svh; padding-top:64px }
+  .va-3d .li-saber, .va-3d .li-esc{ --alto:min(76svh, 760px) }
+  .va-3d .li-saber .li-esc-t{ justify-self:start; text-align:left }
+  .va-3d .li-esc.va-dcha .li-hueco{ order:2 }
+  .va-3d .li-esc.va-dcha .li-esc-t{ justify-self:end; width:min(100%, 480px) }
+  .va-3d .li-mas{ --alto:min(68svh, 680px) }
+  .va-3d .li-mas .wrap{ grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:clamp(32px, 6vw, 96px); align-items:start }
+  .va-3d .li-mas .li-hueco{ order:2; position:sticky; top:calc(50svh - var(--alto) / 2) }
+  .va-3d .li-final .wrap{ grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:clamp(32px, 6vw, 96px); align-items:center; min-height:100svh }
+  .va-3d .li-final{ --alto:min(76svh, 760px) }
+  .va-3d .li-final .li-hueco{ order:2 }
 }
 @media(min-width:1024px){
   .li-hero{ min-height:100svh; padding-top:96px; display:grid; align-items:center }
@@ -71,6 +148,6 @@
   .li-copy{ gap:24px; padding-bottom:60px }
   .li-sub{ font-size:19px }
   .li-app::before{ width:760px; top:50%; transform:translate(-50%, -50%) }
-  .li-app .phone{ width:min(320px, calc((100svh - 150px) * .47)); --ry:-14deg; --rx:5deg }
-  .li-app{ max-height:none; overflow:visible; -webkit-mask-image:none; mask-image:none }
+  .li-app .phone{ width:min(340px, calc((100svh - 190px) * .47)); --ry:-14deg; --rx:5deg }
+  html:not(.va-3d) .li-app{ max-height:none; overflow:visible; -webkit-mask-image:none; mask-image:none }
 }
