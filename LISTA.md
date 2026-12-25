@@ -8,7 +8,7 @@ bajar, un juego distinto en cada apartado, los beneficios a la izquierda y a la 
    hace cualquiera que entrena, un juego que avanza al bajar, un número y una frase. Arriba se ve en cuál estás, y tocar uno lleva a él.
 3. **La IA** (`#ia`): una conversación de ejemplo que enciende los apartados que usa.
 4. **Varias apps / una**: tabla de dos columnas (`.li-tabla`).
-5. **Otra vez el correo**, en oscuro. Arriba hay un «Avísame» que solo sale cuando no hay ningún correo a la vista.
+5. **Las 100 plazas en 3D y otra vez el correo**, en oscuro. Arriba hay un «Me apunto» que solo sale cuando no hay ningún correo a la vista.
 
 **No añadir nada más sin que lo pida.** El lima, solo en el botón, los juegos y los detalles.
 
@@ -16,7 +16,7 @@ bajar, un juego distinto en cada apartado, los beneficios a la izquierda y a la 
 - `assets/js/fuente/movil3d.js` (la escena) y `iphone.js` (el móvil) se editan → `assets/js/movil3d.js` es lo que carga la página
 - `assets/img/lista/`: un vídeo y una foto por pantalla (la foto es el primer fotograma del vídeo) y `cuerpo/`: el cuerpo de la
   app girado (00–27 media vuelta; 28–35 se enciende lo que falta)
-- `assets/img/lista/producto.webp`: los dos móviles del final, sacados del mismo 3D
+- `assets/img/lista/producto.webp`: los dos móviles que había al final hasta el 25-dic (ya no se usa; está para poder volver)
 - `assets/img/og-lista.jpg`: la imagen que sale al compartir el enlace
 
 ## Las versiones anteriores, guardadas
@@ -24,6 +24,7 @@ bajar, un juego distinto en cada apartado, los beneficios a la izquierda y a la 
 - **La web completa** con los servicios (Medir, Entrenar, Correr, App, cuestionario): etiqueta de git
   **`web-completa-2026-12-24`**. Para volver: `git checkout web-completa-2026-12-24 -- .`, borrar los archivos
   de la lista, commit y push a `main`. Hay otra copia en `~/Documents/muevetmas.com completa (24-dic-2026)/`.
+- **La lista con «más barato» y los dos móviles al final** (25-dic por la noche): commit `1424248`.
 - **La lista sin la IA** (25-dic por la noche: seis apartados y la tabla corta): commit `72b4aae`.
 - **La lista de las cuatro preguntas** (25-dic por la tarde: el móvil iba de hueco en hueco, con el logo detrás): commit `4b499d7`.
 - **La lista sencilla** (25-dic por la tarde: portada oscura y tres frases): commit `957f84d`.
@@ -75,7 +76,7 @@ estar en la app el día que salga.** Sin precios. Los números de la página son
   proteína. Hablar con ella todavía no está en la app: por eso lleva «En camino», «Ejemplo» y la nota de abajo. Cuando esté, se quitan
   la marca y la segunda frase de la nota. Lo que sí hace ya es analizar entrenos y recuperación.
 - **Nutrición**: en la app la persona pone su objetivo y apunta lo que lleva. La página no dice que la app haga dietas.
-- **El plan Fundador** (Víctor, 25-dic): el primer mes gratis y, después, más barato que el precio normal. Está en el texto que la
+- **El plan Fundador** (Víctor, 25-dic): el primer mes gratis, para los 100 primeros. Está en el texto que la
   persona acepta, así que **la app tiene que darlo el día que salga**. Aquí no se dice ningún precio.
 
 ## El formulario
@@ -88,8 +89,11 @@ Con cada correo se guarda el texto que la persona tenía delante y `PERMISO_VERS
 - **100 plazas de plan Fundador** (Víctor, 25-dic; antes eran 500 con el primer mes, y no llegó a apuntarse nadie). Al llegar a 100
   la página quita la oferta sola y deja solo el aviso. Quién la tiene: los que llevan `-fundador` al final de `permiso.version`.
   El número está en dos sitios: `PLAZAS` en `lista.js` y en `src/lista.js` de `muevet-gestion`.
-- **Cuántas quedan** («Quedan menos de 50.»): sale del número de verdad, de `lista.muevetmas.com/cuantos`, que lo da hacia abajo a
-  decenas y a partir de 51. Antes, o si el servidor no contesta, no sale. En local, `?ejemplo=50` y `?ejemplo=100` para mirarlo.
+- **El tablero** (`#plazas`): 100 fichas en 3D hechas con CSS. Las encendidas son personas de verdad: el número sale de
+  `lista.muevetmas.com/cuantos`, que lo da hacia abajo a decenas y a partir de 11. Antes, o si el servidor no contesta, solo se
+  enciende la tuya y pone «100 plazas. Una es para ti.». **Nunca se pone un número a mano ni nombres.** Arriba, «Quedan menos de…»
+  sale desde 51 personas. En local, `?ejemplo=20`, `?ejemplo=50` y `?ejemplo=100` para mirarlo.
+- **Pasárselo a alguien**: al apuntarse sale un botón que abre el menú de compartir (o WhatsApp) con `?de=amigos`.
 - **«Antes que nadie» es una promesa**: el correo con el enlace se manda antes de anunciar la salida en redes.
 
 ## Dónde van los correos

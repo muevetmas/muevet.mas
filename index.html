@@ -5,7 +5,7 @@
 <script>if(location.protocol==="http:"&&/(^|\.)muevetmas\.com$/.test(location.hostname))location.replace("https:"+location.href.slice(5));</script><!-- sin https el correo no se puede guardar -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>MUEVET+ · Deja de entrenar a ciegas</title>
-<meta name="description" content="La app que te dice cómo llegas hoy, guarda lo que levantas y te enseña si de verdad avanzas. Deja tu correo y te mando el enlace el día que salga. Solo 100 plazas de plan Fundador: primer mes gratis y, después, más barato.">
+<meta name="description" content="La app que te dice cómo llegas hoy, guarda lo que levantas y te enseña si de verdad avanzas. Deja tu correo y te mando el enlace el día que salga. Solo 100 plazas de plan Fundador: primer mes gratis.">
 <meta name="theme-color" content="#FBFBF9">
 <meta name="muevet-visitas" content="https://script.google.com/macros/s/AKfycbyUQ78zyX-KNG678skX3aMVp2oLNX0NDqJ-VB16aCrIBTIgBAlUr40CfPWfdNPXLl1znw/exec">
 
@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://muevetmas.com/">
 <meta property="og:site_name" content="MUEVET+">
 <meta property="og:title" content="MUEVET+ · Deja de entrenar a ciegas">
-<meta property="og:description" content="Muy pronto en la App Store. Deja tu correo y te mando el enlace el día que salga. Solo 100 plazas de plan Fundador: primer mes gratis y, después, más barato.">
+<meta property="og:description" content="Muy pronto en la App Store. Deja tu correo y te mando el enlace el día que salga. Solo 100 plazas de plan Fundador: primer mes gratis.">
 <meta property="og:image" content="https://muevetmas.com/assets/img/og-lista.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -28,7 +28,7 @@
 <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/main.css?v=2026-11-12a">
-<link rel="stylesheet" href="assets/css/lista.css?v=2026-12-25m">
+<link rel="stylesheet" href="assets/css/lista.css?v=2026-12-25n">
 <!-- ¿Puede ir el móvil en 3D? Se decide antes de pintar, para que nada salte. No va con «reducir movimiento», ahorro de datos,
      conexión muy lenta, el teléfono tumbado o sin WebGL 2: queda la página plana. -->
 <script>
@@ -55,7 +55,7 @@
       <img src="assets/icons/logo-mv.png" alt="" width="30" height="30">
       <span class="brand-word">MUEVET<span class="lime">+</span></span>
     </a>
-    <a class="btn btn-sm btn-ink li-ir" href="#apuntate" data-ir tabindex="-1" aria-hidden="true">Avísame</a>
+    <a class="btn btn-sm btn-ink li-ir" href="#apuntate" data-ir tabindex="-1" aria-hidden="true">Me apunto</a>
   </div>
   <!-- Los apartados de la app: el que estás viendo se enciende, y tocar uno te lleva a él -->
   <nav class="li-partes" aria-label="Apartados de la app"><a href="#hoy">Hoy</a><a href="#entrenar">Entrenar</a><a href="#habitos">Hábitos</a><a href="#analisis">Análisis</a><a href="#evolucion">Evolución</a><a href="#objetivo">Objetivo</a></nav>
@@ -80,17 +80,18 @@
         <form class="li-form" novalidate>
           <div class="li-campo">
             <input id="l-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="160" enterkeyhint="send" placeholder="Tu correo" aria-describedby="listaNota listaEstado" required>
-            <button class="btn" type="submit">Avísame</button>
+            <button class="btn" type="submit">Me apunto</button>
           </div>
           <div class="li-duda" hidden><p>¿Querías decir <strong class="li-duda-c"></strong>?</p><div><button class="li-ficha es-si" type="button" data-duda="si">Sí, ese</button><button class="li-ficha" type="button" data-duda="no">No, está bien</button></div></div>
           <p class="li-trampa" aria-hidden="true"><label>No rellenes esto <input name="web" type="text" tabindex="-1" autocomplete="off"></label></p>
           <p class="li-estado" id="listaEstado" role="status" aria-live="polite"></p>
-          <label class="li-label" for="l-email"><b data-fundador>Solo 100 plazas de plan Fundador.</b> <span class="li-plan" data-fundador>Primer mes gratis y, después, más barato.</span> <b data-sin-plaza hidden>Te aviso el día que salga.</b> <span class="li-ya" data-fundador hidden></span></label>
+          <label class="li-label" for="l-email"><b data-fundador>Solo 100 plazas de plan Fundador.</b> <span class="li-plan" data-fundador>Primer mes gratis.</span> <b data-sin-plaza hidden>Te aviso el día que salga.</b> <span class="li-ya" data-fundador hidden></span></label>
           <p class="li-nota" id="listaNota"><span class="li-permiso">Te escribo solo por la app: cuándo sale y cómo entrar. Te borras cuando quieras.</span> <a href="privacidad.html#lista">Privacidad</a></p>
         </form>
         <div class="li-hecho" tabindex="-1" hidden>
           <p class="li-hecho-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Estás dentro.</p>
-          <p class="li-hecho-x">El día que salga MUEVET+ te llega el enlace a <strong class="li-correo"></strong><span data-fundador>, con tu plan Fundador: primer mes gratis y, después, más barato</span>.</p>
+          <p class="li-hecho-x">El día que salga MUEVET+ te llega el enlace a <strong class="li-correo"></strong><span data-fundador>, con tu plan Fundador: primer mes gratis</span>.</p>
+          <button class="li-pasa" type="button">Pásaselo a quien entrena contigo</button>
         </div>
         <noscript><p class="li-estado">Para apuntarte hace falta JavaScript. También puedes escribirme por Instagram: @muevet.mas.</p></noscript>
       </div>
@@ -272,10 +273,14 @@
 <!-- ═══ NOCHE · otra vez el correo ═══ -->
 <section class="li-final tone-dark" aria-labelledby="h-final">
   <div class="wrap">
-    <img class="li-producto" src="assets/img/lista/producto.webp?v=1" width="1100" height="1000" loading="lazy" decoding="async" alt="Dos móviles, uno de frente y otro de espaldas. En la pantalla, la app MUEVET+ al terminar un entreno.">
+    <!-- Las 100 plazas, en 3D: 100 fichas (las pone lista.js). Encendidas, las que están cogidas DE VERDAD (lista.muevetmas.com/cuantos, desde 11 personas); la que late es la tuya -->
+    <div class="pl" id="plazas">
+      <div class="pl-escena"><div class="pl-tablero" role="img" aria-label="Un tablero con 100 plazas"></div></div>
+      <p class="pl-t" role="status"><b>100 plazas.</b> <span>Una es para ti.</span></p>
+    </div>
     <div class="li-fin-in">
-      <h2 id="h-final" class="d2 li-fin-t">Entra de los <em>primeros.</em></h2>
-      <div data-lista-copia="apuntate-abajo"><a class="btn" href="#apuntate">Avísame</a></div>
+      <h2 id="h-final" class="d2 li-fin-t">Entra de los <em><span data-fundador>100&nbsp;</span>primeros.</em></h2>
+      <div data-lista-copia="apuntate-abajo"><a class="btn" href="#apuntate">Me apunto</a></div>
     </div>
   </div>
 </section>
@@ -297,7 +302,7 @@
   <div class="foot-mark" aria-hidden="true">MUEVET<span>+</span></div>
 </footer>
 
-<script src="assets/js/lista.js?v=2026-12-25m" defer></script>
+<script src="assets/js/lista.js?v=2026-12-25n" defer></script>
 <script src="assets/js/main.js?v=2026-12-25h" defer></script>
 </body>
 </html>

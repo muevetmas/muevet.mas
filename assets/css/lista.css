@@ -245,7 +245,19 @@ html:not(.va-3d) .li-cap + .li-cap .li-dicho{ box-shadow:0 -1px 0 var(--line-2) 
 /* ══ Otra vez el correo ══ */
 .li-final{ padding:24px 0 clamp(72px, 12vh, 140px) }
 .li-final .wrap{ display:grid; gap:28px }
-.li-producto{ display:block; width:min(100%, 460px); height:auto; margin-inline:auto }
+.li-pasa{ justify-self:start; margin-top:6px; padding:12px 18px; border:0; border-radius:999px; background:var(--ink); color:var(--snow); font:inherit; font-size:15.5px; font-weight:600; cursor:pointer } .tone-dark .li-pasa{ background:var(--snow); color:var(--ink) }
+/* ── Las 100 plazas en 3D ── un plano girado; el grosor de cada ficha es su sombra, así que son 100 cajas y nada más */
+.pl{ display:grid; gap:10px; justify-items:center; min-width:0 }
+.pl-escena{ width:min(100%, 440px); aspect-ratio:1.42; display:grid; place-items:center; perspective:1300px }
+.pl-tablero{ width:66%; aspect-ratio:1; display:grid; grid-template-columns:repeat(10, 1fr); gap:clamp(4px, 1.1vw, 6px); transform:rotateX(52deg) rotateZ(calc(45deg + var(--g, 0deg))) }
+.pl-tablero i{ --c:#2B2D32; --l:#141518; display:block; aspect-ratio:1; border-radius:24%; background:linear-gradient(135deg, #3A3D43, var(--c)); box-shadow:1px 1px 0 var(--l), 2px 2px 0 var(--l), 3px 3px 0 var(--l), 4px 4px 0 var(--l), 12px 12px 14px rgba(0,0,0,.5); transition:transform .7s var(--ease-out) calc(var(--o) * 38ms), opacity .5s calc(var(--o) * 38ms) }
+.pl-tablero i.es-de{ --c:var(--lime); --l:#6F7C00; background:var(--lime) }
+.pl-tablero i.es-libre, .pl-tablero i.es-mia{ --c:var(--lime); --l:#6F7C00; background:var(--lime); transform:translate(-9px, -9px); box-shadow:1px 1px 0 var(--l), 2px 2px 0 var(--l), 4px 4px 0 var(--l), 6px 6px 0 var(--l), 16px 16px 16px rgba(0,0,0,.6), 0 0 34px rgba(200,224,0,.45) }
+.pl-tablero i.es-mia{ transform:translate(-16px, -16px) scale(1.12) }
+.pl-escena.espera i{ transform:translate(26px, 26px); opacity:0 }
+.motion .pl-escena:not(.espera) i.es-libre{ animation:pl-late 2.4s 1.4s ease-in-out infinite }
+@keyframes pl-late{ 50%{ transform:translate(-17px, -17px) } }
+.pl-t{ font-size:17px; line-height:1.4; text-align:center; color:var(--fg-dim); font-variant-numeric:tabular-nums } .pl-t b{ font-weight:640; color:var(--fg) } .pl-t > *{ display:block }
 .li-fin-in{ display:grid; gap:24px; min-width:0 }
 .li-fin-t{ max-width:12ch }
 
@@ -275,7 +287,7 @@ html:not(.va-3d) .li-cap + .li-cap .li-dicho{ box-shadow:0 -1px 0 var(--line-2) 
   .j-ficha{ font-size:16px; padding:13px 19px 14px } .j-ficha b{ font-size:26px }
   .j-barra{ --g:32px } .j-marca, .j-grupo, .j-tope, .j-hoy{ font-size:16px } .j-marca b, .j-tope b, .j-hoy b{ font-size:32px } .j-grupo b{ font-size:42px }
   .li-final .wrap{ grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:clamp(32px, 6vw, 96px); align-items:center; min-height:92svh }
-  .li-producto{ order:2; width:min(100%, 640px) }
+  .pl{ order:2; gap:18px } .pl-escena{ width:min(100%, 640px) } .pl-tablero{ gap:9px } .pl-t{ font-size:20px }
   html:not(.va-3d) .li-dicho{ grid-template-columns:minmax(0,1fr) auto; column-gap:60px; align-content:center } html:not(.va-3d) .li-foto{ grid-area:1 / 2 / span 4; margin:0 } html:not(.va-3d) .li-res{ align-self:start }
 }
 @media(min-width:1024px){

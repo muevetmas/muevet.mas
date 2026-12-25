@@ -3,13 +3,13 @@
    · El correo: un campo. Está escrito UNA vez en el HTML (#apuntate); el del final es una copia que se hace aquí
      ([data-lista-copia]), así el texto que se acepta es el mismo en los dos. Lo guarda lista.muevetmas.com
      (repo muevet-gestion, src/lista.js) y no manda nada.
-   · El plan Fundador (primer mes gratis y, después, más barato), para las 100 primeras: cuántas van es el número de verdad (lista.muevetmas.com/cuantos) y al llenarse se quita solo.
+   · El plan Fundador (primer mes gratis), para las 100 primeras: cuántas van es el número de verdad (lista.muevetmas.com/cuantos) y al llenarse se quita solo.
    · De dónde viene cada uno: ?de=reel-como, ?de=historia… y, sin marca, si llega desde Instagram o TikTok.
    Y llama al móvil en 3D (movil3d.js) cuando la página ya se ve.
    ════════════════════════════════════════════════════════════════ */
 (() => {
   'use strict';
-  const PERMISO_VERSION = 'lista-2026-12-25k';   // cámbiala si cambias la frase de .li-permiso o la de .li-label
+  const PERMISO_VERSION = 'lista-2026-12-25n';   // cámbiala si cambias la frase de .li-permiso o la de .li-label
   const MOVIL_3D = './movil3d.js?v=2026-12-25k';
 
   const d = document, raiz = d.documentElement, $ = (s, c = d) => c.querySelector(s), $$ = (s, c = d) => [...c.querySelectorAll(s)];
@@ -66,7 +66,7 @@
 
   /* ── El correo ── */
   const altas = $$('[data-lista]').map((caja) => ({ caja, form: $('form', caja), hecho: $('.li-hecho', caja) }));
-  let empezado = false, hayPlaza = true;
+  let empezado = false, hayPlaza = true, pintaPlazas = () => {};
   for (const { caja, form, hecho } of altas) {
     const campo = form.elements.email, boton = $('.btn', form), estado = $('.li-estado', form), duda = $('.li-duda', form);
     const decir = (t) => { estado.textContent = t; form.classList.toggle('is-error', !!t); };
@@ -80,11 +80,11 @@
 
     async function guarda(email) {
       decir('');
-      boton.disabled = true; boton.textContent = 'Un momento…';
+      const pone = boton.textContent; boton.disabled = true; boton.textContent = 'Un momento…';
       const r = await manda('/apuntar', { email, de, web: form.elements.web.value, texto: textoVisto(caja), version: PERMISO_VERSION + (hayPlaza ? '-fundador' : '') });
-      boton.disabled = false; boton.textContent = 'Avísame';
+      boton.disabled = false; boton.textContent = pone;
       if (!r.ok) { decir(QUE_PASO[r.error] || `No se ha podido guardar (${r.error}). Vuelve a probar.`); evento('Error al enviar'); return; }
-      raiz.classList.add('ya-apuntado');
+      raiz.classList.add('ya-apuntado'); pintaPlazas();
       /* Apuntado en uno, apuntado en todos */
       for (const a of altas) { $('.li-correo', a.hecho).textContent = email; a.form.hidden = true; a.hecho.hidden = false; }
       campo.blur(); hecho.focus({ preventScroll: true }); hecho.scrollIntoView({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' });
@@ -101,16 +101,49 @@
     });
   }
 
-  /* ── Las 100 plazas de plan Fundador ── Lo que se enseña es lo que hay: cuántas quedan de verdad, de lista.muevetmas.com/cuantos (a partir de 50 dentro), y al llenarse se quita la
+  /* ── Las 100 plazas de plan Fundador ── Lo que se enseña es lo que hay: cuántas quedan de verdad, de lista.muevetmas.com/cuantos (desde 11 personas), y al llenarse se quita la
      oferta de toda la página. Solo en local, ?ejemplo=50 (o 100) enseña cómo se verá ese día. */
   const PLAZAS = 100, ejemplo = local && Number(qs.get('ejemplo'));
+  let dentro = 0;
+  /* El tablero en 3D: 100 fichas. Cada una encendida es una persona de verdad (de diez en diez, hacia abajo); la que late es la que puede ser tuya. */
+  const tablero = $('.pl-tablero'), LIBRE = 55;
+  if (tablero) {
+    const fichas = [...Array(PLAZAS)].map((_, i) => { const x = d.createElement('i'); x.style.setProperty('--o', (i % 10) + Math.floor(i / 10)); return x; });
+    tablero.append(...fichas);
+    /* Repartidas como al azar, pero siempre en el mismo sitio; las que tocan a la tuya, las últimas: que se vea bien */
+    const suerte = (i) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); }, junto = (i) => Math.abs(i % 10 - LIBRE % 10) < 2 && Math.abs(Math.floor(i / 10) - Math.floor(LIBRE / 10)) < 2;
+    const orden = [...Array(PLAZAS)].map((_, i) => i).filter((i) => i !== LIBRE).sort((a, b) => junto(a) - junto(b) || suerte(a) - suerte(b));
+    pintaPlazas = () => {
+      const lleno = dentro >= PLAZAS, yo = raiz.classList.contains('ya-apuntado') && hayPlaza;
+      const suyas = new Set(orden.slice(0, dentro)); if (lleno) suyas.add(LIBRE);
+      fichas.forEach((x, i) => { x.classList.toggle('es-de', suyas.has(i)); x.classList.toggle('es-libre', i === LIBRE && !lleno && !yo); x.classList.toggle('es-mia', i === LIBRE && yo); });
+      const [a, b] = yo ? ['Estás dentro.', 'Esta plaza es la tuya.'] : lleno ? ['Las 100 plazas ya están cogidas.', ''] : dentro ? [`Ya hay más de ${dentro} dentro.`, `Quedan menos de ${PLAZAS - dentro}.`] : ['100 plazas.', 'Una es para ti.'];
+      $('.pl-t b').textContent = a; $('.pl-t span').textContent = b;
+    };
+    pintaPlazas();
+    if (window.IntersectionObserver && !quieto) {
+      const caja = $('.pl-escena'); caja.classList.add('espera'); let cerca = false, pide = 0;
+      const gira = () => { pide = 0; const r = caja.getBoundingClientRect(), v = (r.top + r.height / 2) / innerHeight - .5; tablero.style.setProperty('--g', (Math.max(-1, Math.min(1, v)) * -16).toFixed(2) + 'deg'); };
+      new IntersectionObserver((es) => { cerca = es[0].isIntersecting; if (cerca) gira(); if (es[0].intersectionRatio > .35) caja.classList.remove('espera'); }, { threshold: [0, .4] }).observe(caja);
+      addEventListener('scroll', () => { if (cerca && !pide) pide = requestAnimationFrame(gira); }, { passive: true });
+    }
+  }
   const plazas = ({ n, lleno }) => {
+    dentro = lleno ? PLAZAS : n || 0; pintaPlazas();
     if (lleno) { hayPlaza = false; $$('[data-fundador]').forEach((x) => { x.hidden = true; }); $$('[data-sin-plaza]').forEach((x) => { x.hidden = false; }); return; }
-    if (!(n > 0)) return;
+    if (!(n >= 50)) return;   // arriba, solo cuando quedan pocas; el tablero lo cuenta antes
     $$('.li-ya').forEach((x) => { x.textContent = `Quedan menos de ${PLAZAS - n}.`; x.hidden = false; });
   };
   if (ejemplo) plazas({ n: ejemplo, lleno: ejemplo >= PLAZAS });
   else fetch(API + '/cuantos', { credentials: 'omit' }).then((x) => (x.ok ? x.json() : {})).then(plazas).catch(() => { /* sin número no se enseña nada */ });
+
+  /* ── Apuntado: que se lo pase a alguien ── el menú de compartir del móvil y, si no lo hay, WhatsApp */
+  $$('.li-pasa').forEach((b) => b.addEventListener('click', async () => {
+    const url = 'https://muevetmas.com/?de=amigos', text = 'La app MUEVET+ sale muy pronto.' + (hayPlaza ? ' Los 100 primeros tienen el primer mes gratis.' : '');
+    dispatchEvent(new CustomEvent('muevet:toque', { detail: 'Pasárselo a alguien' }));
+    if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener');
+  }));
 
   /* Al principio, y al correo con el cursor puesto. En la escena los enlaces de siempre (#top, #apuntate) no llevan a ningún sitio: está pegada */
   const arriba = () => scrollTo({ top: 0, behavior: 'instant' });
@@ -120,7 +153,7 @@
   };
   $$('a[href="#top"], .skip').forEach((a) => a.addEventListener('click', (e) => { if (!raiz.classList.contains('va-3d')) return; e.preventDefault(); a.matches('.skip') ? alCorreo() : arriba(); }));
 
-  /* ── «Avísame» arriba: solo cuando no hay ningún correo a la vista ── lleva al de la portada y pone el cursor.
+  /* ── «Me apunto» arriba: solo cuando no hay ningún correo a la vista ── lleva al de la portada y pone el cursor.
      En la escena, la portada está siempre «en pantalla» aunque no se vea: ahí lo dice el 3D (portadaSeVe). */
   const ir = $('[data-ir]'), vistos = new Set();
   const pintaIr = () => { const si = !vistos.size && !raiz.classList.contains('ya-apuntado'); if (!ir) return; ir.classList.toggle('se-ve', si); ir.tabIndex = si ? 0 : -1; ir.setAttribute('aria-hidden', String(!si)); };
