@@ -21,7 +21,7 @@
 .li-lienzo.cogido{ cursor:grabbing }
 .li-cinta{ position:absolute; left:0; top:0; width:2px; height:2px; opacity:.01; pointer-events:none }
 .va-3d .foot{ z-index:2; background:none }   /* el lienzo sigue pegado al llegar al pie: el pie, por encima, para que sus enlaces se toquen */
-.va-3d .li-copy, .va-3d .li-tarjeta, .va-3d .li-prueba-t, .va-3d .li-esc-t, .va-3d .li-mas-t, .va-3d .li-fin-in{ position:relative; z-index:2 }
+.va-3d .li-copy, .va-3d .li-esc-t, .va-3d .li-fin-in{ position:relative; z-index:2 }
 
 /* ══ La portada ══ */
 .li-hero{ position:relative; overflow:hidden; padding:calc(88px + env(safe-area-inset-top, 0px)) 0 0 }
@@ -29,29 +29,22 @@
 .li-copy{ display:grid; gap:18px; min-width:0 }
 .li-title{ max-width:10ch }
 .li-sub{ max-width:38ch; color:var(--snow-dim); font-size:17px; line-height:1.5; text-wrap:pretty }
-.li-sub strong{ color:var(--snow); font-weight:560 }
+.li-sub strong{ display:block; color:var(--snow); font-weight:560 }
 
 /* El correo: una cápsula con el botón dentro */
 .li-alta{ max-width:480px; scroll-margin-top:96px }
 .li-copy .li-alta{ margin-top:6px }
-.li-form{ display:grid; grid-template-columns:minmax(0,1fr); gap:12px }   /* sin el minmax, el campo se sale de la tarjeta en móviles de 360–390 */
-.li-label{ display:grid; gap:7px; font-size:16.5px; line-height:1.35 }
-.li-label b{ margin-bottom:2px; font-family:var(--display); font-weight:640; font-size:clamp(18.5px, 5.1vw, 23px); line-height:1.2; letter-spacing:-.022em; color:var(--lime); text-wrap:balance }
-.li-label span{ display:flex; align-items:center; gap:9px; font-weight:520 }
-.li-label .ico{ flex:none; width:19px; height:19px; stroke-width:2.6; color:var(--lime) }
-/* Las 500 plazas; debajo se abre cuántas van, cuando ya hay unas cuantas */
-.li-plazas{ display:grid; margin-top:2px }
-.li-plazas-t{ display:flex; align-items:center; gap:13px; font-size:15px; line-height:1.32; font-weight:520 }
-.li-plazas-t b{ font-family:var(--display); font-weight:680; font-size:46px; line-height:1; letter-spacing:-.05em; font-variant-numeric:tabular-nums; color:var(--lime) }
-.li-ya{ display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows .5s var(--ease-out), opacity .5s ease }
-.li-ya.se-ve{ grid-template-rows:1fr; opacity:1 }
-.li-ya > div{ min-height:0; overflow:hidden }
-.li-ya i{ display:block; height:6px; margin-top:12px; border-radius:6px; background:linear-gradient(var(--lime), var(--lime)) 0 0 / calc(var(--van) * 100%) 100% no-repeat, rgba(255,255,255,.16) }
-.li-ya p{ margin-top:7px; font-size:14px; font-variant-numeric:tabular-nums; color:var(--snow-dim) }
+.li-form{ display:grid; grid-template-columns:minmax(0,1fr); gap:14px }   /* sin el minmax, el campo se sale en móviles de 360–390 */
+.li-label{ display:grid; gap:12px; margin-bottom:4px }
+.li-gana{ display:grid; grid-template-columns:22px minmax(0,1fr); gap:11px }
+.li-gana .ico{ width:22px; height:22px; margin-top:1px; stroke-width:2.7; color:var(--lime) }
+.li-gana b{ display:block; font-family:var(--display); font-weight:620; font-size:clamp(16.4px, 4.62vw, 22px); line-height:1.3; letter-spacing:-.02em; color:var(--snow) }
+.li-gana small{ display:block; margin-top:3px; font-size:15px; line-height:1.42; color:var(--snow-dim); text-wrap:pretty }
+.li-ya{ font-size:15px; font-weight:560; font-variant-numeric:tabular-nums; color:var(--lime) }
 [data-mes][hidden], [data-sin-mes][hidden]{ display:none !important }
 .li-campo{ display:flex; align-items:center; gap:6px; padding:6px; border-radius:999px; background:rgba(255,255,255,.08); box-shadow:inset 0 0 0 1px rgba(255,255,255,.2); transition:box-shadow .2s ease, background-color .2s ease }
 .li-campo:focus-within{ background:rgba(255,255,255,.11); box-shadow:inset 0 0 0 1.5px var(--lime), 0 0 0 5px rgba(200,224,0,.16) }
-.li-campo input{ flex:1; min-width:0; height:52px; padding:0 8px 0 18px; border:0; background:none; font-size:16px; color:var(--snow); caret-color:var(--lime) }
+.li-campo input{ flex:1; min-width:0; height:54px; padding:0 8px 0 20px; border:0; background:none; font-size:16px; color:var(--snow); caret-color:var(--lime) }
 .li-campo input:focus{ outline:none }
 .li-campo input::placeholder{ color:#9A9A93 }
 .li-campo input:-webkit-autofill{ -webkit-text-fill-color:var(--snow); transition:background-color 99999s }
@@ -83,134 +76,52 @@ html:not(.va-3d) .li-app{ max-height:560px; overflow:hidden; padding-top:10px; -
 .lista-3d .li-app .phone, .lista-3d .li-app::before{ opacity:0 }
 .lista-page .fade-n2d{ margin-top:-1px }
 
-/* «Gíralo»: se va en cuanto alguien lo gira */
-.li-gira{ display:none }
-.va-3d .li-gira{ display:inline-flex; position:absolute; z-index:2; left:50%; bottom:-40px; align-items:center; gap:8px; transform:translateX(-50%); font-size:14px; color:var(--snow-dim); opacity:0; pointer-events:none; transition:opacity .5s 1s var(--ease-out) }
-.lista-3d.en-portada:not(.ya-girado) .li-gira{ opacity:1 }
-.lista-3d:not(.en-portada) .li-gira, .ya-girado .li-gira{ transition:opacity .25s ease }
-.li-gira .ico{ width:20px; height:20px }
-
 .motion .li-title{ animation:rise .9s var(--ease-out) both }
 .motion .li-sub{ animation:rise-fade .8s .1s var(--ease-out) both }
 .motion .li-copy .li-alta{ animation:rise-fade .8s .18s var(--ease-out) both }
 
-/* ══ Los apartados ══ Un título y una frase cada uno */
-.li-esc h3{ font-family:var(--display); font-weight:620; font-size:clamp(24px, 2.6vw, 34px); line-height:1.1; letter-spacing:-.026em }
-.li-esc p{ max-width:44ch; font-size:17px; line-height:1.5; color:var(--fg-dim); text-wrap:pretty }
+/* ══ La app, en tres frases ══ */
+.li-esc-t{ font-family:var(--display); font-weight:380; font-size:clamp(40px, 11.4vw, 88px); line-height:1; letter-spacing:-.036em; text-wrap:balance }
+.li-esc-t em{ font-weight:700 }
 .li-hueco:not(.li-app){ display:none }
 
 /* Sin 3D: en filas */
 html:not(.va-3d) .li-esc .wrap{ display:block }
-html:not(.va-3d) .li-esc .li-esc-t{ display:grid; gap:8px; padding:26px 0; border-top:1px solid var(--line-2) }
+html:not(.va-3d) .li-esc .li-esc-t{ padding:28px 0; border-top:1px solid var(--line-2); font-size:clamp(30px, 8vw, 56px) }
 
 /* Con 3D: el móvil a un lado y el texto al otro; en el teléfono, el móvil arriba y el texto debajo */
 .va-3d .li-hueco:not(.li-app){ display:block; justify-self:center; width:calc(var(--alto) * .49); height:var(--alto); max-width:100% }
-.va-3d .li-esc .wrap{ display:grid; align-content:center; gap:28px; min-height:104vh; min-height:104svh; padding:64px var(--gut) 92px }   /* abajo, el sitio del botón fijo */
-.va-3d .li-esc{ --alto:min(52svh, 560px) }
-.va-3d .li-esc-t{ display:grid; gap:10px }
-.va-3d .li-esc h3{ font-weight:560; font-size:clamp(34px, 9.4vw, 72px); line-height:1.02; letter-spacing:-.034em; text-wrap:balance }
-.va-3d .li-esc p{ font-size:clamp(18px, 1.55vw, 21px); line-height:1.45; max-width:32ch }
+.va-3d .li-esc .wrap{ display:grid; align-content:center; gap:34px; min-height:92vh; min-height:92svh; padding:48px var(--gut) }
+.va-3d .li-esc{ --alto:min(58svh, 600px) }
 
-/* ══ La prueba ══ Una tarjeta de noche sobre el día; el móvil 3D la espera detrás (teléfono) o al lado (ancho) */
-.li-prueba{ padding:28px 0 clamp(40px, 8vh, 80px) }
-.li-prueba .wrap{ display:grid; gap:26px }
-.li-prueba-t{ display:grid; gap:12px }
-.li-prueba-t p{ font-size:17px; line-height:1.5; color:var(--fg-dim) }
-.li-prueba-c{ position:relative; display:grid; grid-template-columns:minmax(0,1fr) }
-.va-3d .li-prueba{ --alto:290px }
-.va-3d .li-prueba .li-hueco{ position:absolute; left:50%; top:50%; transform:translate(-50%, -50%) }
-.li-tarjeta{ border-radius:32px; padding:24px 20px 26px; background:#0F1011; box-shadow:0 30px 60px -30px rgba(11,11,12,.5), inset 0 0 0 1px rgba(255,255,255,.08) }
-.li-preg, .li-res{ display:grid; grid-template-columns:minmax(0,1fr) }
-.li-preg[hidden], .li-res[hidden], .li-hecho[hidden], .li-form[hidden], .li-atajos[hidden], .li-duda[hidden], .li-ya[hidden]{ display:none }
-.li-paso{ display:flex; justify-content:space-between; align-items:center; min-height:44px; font-size:15px; color:var(--fg-dim); font-variant-numeric:tabular-nums }
-.li-atras{ min-height:44px; padding:0 4px; border:0; background:none; color:var(--fg-dim); font:inherit; font-size:15px; text-decoration:underline; text-decoration-color:var(--line-2); text-underline-offset:4px; cursor:pointer }
-.li-preg-t{ margin-top:6px; font-family:var(--display); font-weight:480; font-size:clamp(28px, 7.6vw, 40px); line-height:1.08; letter-spacing:-.03em; text-wrap:balance }
-.li-preg-t:focus, .li-res:focus{ outline:none }
-.li-palabra{ min-height:34px; margin-top:26px; font-family:var(--display); font-weight:640; font-size:24px; line-height:34px; letter-spacing:-.02em; color:var(--lime); text-align:center }
-.li-regla{ display:grid; grid-template-columns:repeat(7, 1fr); margin:6px -6px 0 }
-.li-regla button{ position:relative; height:76px; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation }
-.li-regla button::before{ content:''; position:absolute; left:50%; top:50%; width:100%; height:2px; transform:translateY(-50%); background:rgba(255,255,255,.18) }
-.li-regla button:last-child::before{ display:none }
-.li-regla button::after{ content:''; position:absolute; left:50%; top:50%; width:22px; height:22px; border-radius:50%; transform:translate(-50%, -50%); background:#0F1011; box-shadow:inset 0 0 0 2px rgba(255,255,255,.5); transition:transform .22s var(--ease-out), background-color .16s ease, box-shadow .16s ease }
-.li-regla button:active::after{ transform:translate(-50%, -50%) scale(1.3) }
-.li-regla button.es-si::after{ transform:translate(-50%, -50%) scale(1.7); background:var(--lime); box-shadow:0 0 0 5px rgba(200,224,0,.18) }
-.li-regla button:focus-visible{ outline-offset:-6px; border-radius:16px }
-.li-extremos{ display:flex; justify-content:space-between; font-size:14px; color:var(--fg-dim) }
-.li-queda{ margin-top:26px; font-size:13.5px; line-height:1.5; color:var(--fg-dim); text-align:center }
-.li-preg.entra .li-preg-t{ animation:li-entra .42s var(--ease-out) both }
-@keyframes li-entra{ from{ opacity:0; transform:translateX(18px) } to{ opacity:1; transform:none } }
-.li-res{ justify-items:center; gap:18px; text-align:center }
-.li-res .li-alta{ width:100%; margin-top:8px; text-align:left }
-.li-aro{ position:relative; width:min(196px, 52vw); aspect-ratio:1 }
-.li-aro svg{ width:100%; height:100%; overflow:visible }
-.li-aro circle{ fill:none; stroke-width:11; stroke:rgba(255,255,255,.1) }
-.li-aro .luz{ stroke:var(--lime); stroke-linecap:round; filter:drop-shadow(0 0 14px rgba(200,224,0,.45)) }
-.motion .li-res:not([hidden]) .luz{ animation:li-aro .95s var(--ease-out) both }
-@keyframes li-aro{ from{ stroke-dasharray:0 100 } }
-.li-aro p{ position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:2px }
-.li-aro b{ font-family:var(--display); font-weight:640; font-size:64px; line-height:1; letter-spacing:-.04em; font-variant-numeric:tabular-nums }
-.li-aro span{ font-size:14px; color:var(--fg-dim) }
-.li-res-t{ max-width:24ch; font-family:var(--display); font-weight:560; font-size:21px; line-height:1.25; letter-spacing:-.018em; text-wrap:balance }
-.li-res-x{ max-width:36ch; font-size:16px; line-height:1.5; color:var(--fg-dim); text-wrap:pretty }
+.li-hecho[hidden], .li-form[hidden], .li-duda[hidden], .li-ya[hidden]{ display:none }
 
-/* ══ El correo: atajos, errata y lo de después ══ */
-.li-atajos{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:-2px 0 }
-.li-atajos .li-ficha{ padding-inline:clamp(7px, 2.7vw, 14px); font-size:clamp(13px, 3.6vw, 14.5px) }
+/* ══ «¿Querías decir…?» ══ Solo sale si el dominio tiene una errata */
 .li-ficha{ flex:none; min-height:44px; padding:0 clamp(9px, 2.9vw, 14px); border:0; border-radius:999px; background:rgba(255,255,255,.1); box-shadow:inset 0 0 0 1px rgba(255,255,255,.2); color:var(--snow); font:inherit; font-size:14.5px; letter-spacing:-.01em; font-weight:560; cursor:pointer; touch-action:manipulation; transition:transform .16s var(--ease-out), background-color .16s ease }
 .li-ficha:active{ transform:scale(.96) }
 .li-ficha.es-si{ background:var(--lime); box-shadow:none; color:var(--ink) }
 .li-duda{ display:grid; gap:10px; font-size:16px; line-height:1.4 }
 .li-duda strong{ overflow-wrap:anywhere }
 .li-duda div{ display:flex; flex-wrap:wrap; gap:8px }
-.li-hecho .li-manda{ justify-self:start; margin-top:12px; white-space:normal; text-align:left }
-
-/* «Avísame cuando salga», abajo del todo, cuando no hay formulario a la vista */
-.li-fija{ position:fixed; z-index:30; left:var(--gut); right:var(--gut); bottom:calc(14px + env(safe-area-inset-bottom, 0px)); max-width:420px; margin-inline:auto; opacity:0; visibility:hidden; transform:translateY(24px); transition:opacity .25s ease, transform .4s var(--ease-out), visibility 0s .4s }
-.li-fija.se-ve{ opacity:1; visibility:visible; transform:none; transition:opacity .25s ease, transform .4s var(--ease-out), visibility 0s }
-.li-fija.se-ve:active{ transform:scale(.98) }
-.ya-apuntado .li-fija{ display:none }
-
-/* ══ Y también ══ */
-.li-mas{ padding:clamp(40px, 8vh, 96px) 0 clamp(56px, 9vh, 112px) }
-.li-mas-h{ margin-top:34px; font-family:var(--display); font-weight:600; font-size:19px; letter-spacing:-.016em }
-.li-mas-lista{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px }
-.li-mas-lista li{ padding:9px 15px; border-radius:999px; background:rgba(255,255,255,.7); box-shadow:inset 0 0 0 1px var(--line); font-size:16px; font-weight:520 }
-.li-mas-x{ margin-top:22px; max-width:36ch; font-size:17px; line-height:1.5; color:var(--fg-dim) }
-.va-3d .li-mas{ --alto:min(50svh, 430px) }
-.va-3d .li-mas .wrap{ display:grid; gap:64px }
 
 /* ══ Otra vez el correo ══ */
 .li-final{ padding:24px 0 clamp(72px, 12vh, 140px) }
 .li-fin-in{ display:grid; gap:26px; min-width:0 }
 .li-fin-t{ max-width:12ch }
-.li-quien{ font-size:15px; line-height:1.5; color:var(--fg-dim); max-width:42ch }
 .va-3d .li-final{ --alto:min(58svh, 540px) }
 .va-3d .li-final .wrap{ display:grid; gap:36px }
 
 /* Pantallas bajitas (iPhone SE): móvil más pequeño, para que la frase entera se vea con él */
-@media(max-height:680px) and (max-width:899px){ .va-3d .li-esc{ --alto:47svh } .va-3d .li-esc .wrap{ gap:26px } }
-@media(min-width:600px) and (max-width:899px) and (min-height:900px){ .va-3d .li-esc{ --alto:min(62svh, 760px) } .va-3d .li-mas, .va-3d .li-final{ --alto:min(52svh, 640px) } }
+@media(max-height:680px) and (max-width:899px){ .va-3d .li-esc{ --alto:52svh } .va-3d .li-esc .wrap{ gap:26px } }
+@media(min-width:600px) and (max-width:899px) and (min-height:900px){ .va-3d .li-esc{ --alto:min(62svh, 760px) } .va-3d .li-final{ --alto:min(52svh, 640px) } }
 @media(max-width:339px){ .li-campo{ flex-direction:column; align-items:stretch; border-radius:28px } .li-campo input{ flex:none } }
 
-@media(min-width:768px){
-  html:not(.va-3d) .li-esc .li-esc-t{ grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); align-items:baseline; gap:32px; padding:32px 0 }
-}
 /* Tableta de pie y ventanas medianas: ya en dos columnas */
 @media(min-width:900px){
-  .li-prueba{ padding-block:40px 96px }
-  .va-3d .li-prueba{ --alto:min(72svh, 700px) }
-  .li-prueba .wrap{ gap:44px }
-  .va-3d .li-prueba-c{ grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:clamp(32px, 6vw, 96px); align-items:center }
-  .va-3d .li-prueba .li-hueco{ position:static; transform:none; order:2 }
-  .li-tarjeta{ max-width:560px; padding:32px 34px 34px }
-  .li-fija{ left:auto; right:28px; bottom:28px }
-  .va-3d .li-esc .wrap{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(32px, 6vw, 96px); min-height:118svh; padding-block:64px 0 }
+  .va-3d .li-esc .wrap{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(32px, 6vw, 96px); min-height:106svh; padding-block:56px 0 }
   .va-3d .li-esc{ --alto:min(76svh, 760px) }
   .va-3d .li-esc.va-dcha .li-hueco{ order:2 }
-  .va-3d .li-esc.va-dcha .li-esc-t{ justify-self:end; width:min(100%, 480px) }
-  .va-3d .li-mas{ --alto:min(68svh, 680px) }
-  .va-3d .li-mas .wrap{ grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:clamp(32px, 6vw, 96px); align-items:center }
-  .va-3d .li-mas .li-hueco{ order:2 }
+  .va-3d .li-esc.va-dcha .li-esc-t{ justify-self:end; width:min(100%, 560px) }
   .va-3d .li-final .wrap{ grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:clamp(32px, 6vw, 96px); align-items:center; min-height:100svh }
   .va-3d .li-final{ --alto:min(76svh, 760px) }
   .va-3d .li-final .li-hueco{ order:2 }

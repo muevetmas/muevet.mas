@@ -41,13 +41,16 @@
   const dayEls = $$('.tone-day');
   const islands = $$('.island');
   const under = (els, y) => els.some((el) => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom >= y; });
+  /* La mitad clara de los fundidos también es día: si no, la barra negra se queda sobre fondo casi blanco */
+  const fundidos = $$('.fade-n2d, .fade-d2n');
+  const claro = (y) => fundidos.some((el) => { const r = el.getBoundingClientRect(), t = (y - r.top) / r.height; return t >= 0 && t <= 1 && (el.classList.contains('fade-n2d') ? t > .56 : t < .4); });
   let navTick = false;
   const navGlass = () => {
     navTick = false;
     if (!nav) return;
     nav.classList.toggle('is-scrolled', scrollY > 24);
     /* ¿Qué hay bajo la barra? Día → vidrio claro; noche, isla o fundido → vidrio negro */
-    nav.classList.toggle('on-day', under(dayEls, 32) && !under(islands, 32));
+    nav.classList.toggle('on-day', (under(dayEls, 32) || claro(32)) && !under(islands, 32));
   };
   navGlass();
   addEventListener('scroll', () => { if (!navTick) { navTick = true; requestAnimationFrame(navGlass); } }, { passive: true });
@@ -645,7 +648,7 @@
     try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { zona = ''; }
 
     /* Qué secciones ve, en orden: cuentan al cruzar el centro de la pantalla */
-    const zonas = [['#top', 'Portada'], ['#prueba', 'Prueba'], ['[data-escena="entrenar"]', 'Lo que levantas'], ['[data-escena="analisis"]', 'Lo que descuidas'], ['[data-escena="evolucion"]', 'Si mejoras'], ['.li-mas', 'Mes gratis'], ['.li-final', 'Final'], ['.dawn', 'Manifiesto'], ['.compare', 'Comparador'], ['#medir', 'Medir'],
+    const zonas = [['#top', 'Portada'], ['[data-escena="entrenar"]', 'Lo que levantas'], ['[data-escena="analisis"]', 'Lo que descuidas'], ['[data-escena="evolucion"]', 'Si mejoras'], ['.li-final', 'Final'], ['.dawn', 'Manifiesto'], ['.compare', 'Comparador'], ['#medir', 'Medir'],
       ['#entrena', 'Entrenar'], ['#corre', 'Correr'], ['#app', 'App'], ['#instagram', 'Instagram'],
       ['#applyForm', 'Cuestionario'], ['.faq-wrap', 'FAQ'], ['.foot', 'Pie'], ['.doc', 'Página legal']];
     const vistas = [];

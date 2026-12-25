@@ -1,18 +1,20 @@
 # La lista de la app — la portada de muevetmas.com
 
-La portada busca una cosa: **que dejen el correo**, para saber cuánta gente está interesada. Lo que consiguen se dice
-encima del campo: ser de los primeros en descargarla y el primer mes gratis. El orden: Entrenas. ¿Y mejoras? → Pruébala ahora (cinco toques y tu número) →
-tres pantallas con el móvil en 3D → Tu primer mes, con todo gratis → Deja de entrenar a ciegas.
+La portada busca una cosa: **que dejen el correo**, para saber cuánta gente está interesada. Víctor (25-dic): «muy
+sencilla», «que no haya tantos botones», «que no te dé mil vueltas» y que se vean claros los beneficios. Por eso solo hay:
+Entrenas. ¿Y mejoras? + lo que consiguen + el correo → tres frases con el móvil en 3D → otra vez el correo.
+**No añadir nada más sin que lo pida**: en la portada se tocan el campo, «Avísame» y «Privacidad».
 
-- `index.html` · `assets/css/lista.css` · `assets/js/lista.js` (el formulario, la prueba y la carga del 3D)
+- `index.html` · `assets/css/lista.css` · `assets/js/lista.js` (el formulario y la carga del 3D)
 - `assets/js/fuente/movil3d.js` (lo que se edita) → `assets/js/movil3d.js` (lo que carga la página)
 - `assets/img/lista/`: un vídeo y una foto por pantalla (la foto es el primer fotograma del vídeo)
 
-## Las tres versiones anteriores, guardadas
+## Las versiones anteriores, guardadas
 
 - **La web completa** con los servicios (Medir, Entrenar, Correr, App, cuestionario): etiqueta de git
   **`web-completa-2026-12-24`**. Para volver: `git checkout web-completa-2026-12-24 -- .`, borrar los archivos
   de la lista, commit y push a `main`. Hay otra copia en `~/Documents/muevetmas.com completa (24-dic-2026)/`.
+- **La lista con la prueba** (25-dic por la tarde: cinco toques y tu número, botón fijo, atajos): commit `8dea231`.
 - **La lista larga con 3D** (25-dic por la mañana, 14 pantallas): commit `d218a0a`, rama `lista-de-la-app`.
 - **La lista sin 3D** (24-dic, móvil plano): commit `5ccc37c`.
   `git checkout 5ccc37c -- index.html assets/css/lista.css assets/js/lista.js assets/img/lista`
@@ -40,35 +42,26 @@ Y subir el `?v=` de lo que cambie: `lista.css` y `lista.js` en `index.html`; `mo
 y las 6 fotos) están en `~/Developer/muevet-plus/capturas/lista-3d/herramientas/`, fuera de git. Son de la
 cuenta de pruebas con el nombre borrado: nunca grabar «Tú» ni «Coach», ni datos de nadie.
 
-## La prueba («Pruébala ahora»)
-
-Las cinco preguntas, sus palabras y la cuenta son las de la app (`src/lib/utils.ts` y `src/lib/causaDelReadiness.ts`).
-No sale del navegador y no da consejo: la app tampoco dice si «es normal en ti» hasta tener ocho días.
-`node ~/Developer/muevet-plus/capturas/lista-3d/herramientas/cuenta.mjs` compara las 16.807 combinaciones con la
-app publicada (`origin/main`). Pasarla antes de publicar y cada vez que la app cambie esas preguntas.
-
 ## Lo que se cuenta de la app
 
 Solo funciones que ya están publicadas, comprobadas en el código de `main` el 25-dic-2026. Sin precios.
 
-- Con el móvil: Lo que levantas · Lo que descuidas · Si de verdad mejoras.
-- «También lleva»: diez cosas, dos o tres palabras cada una.
-- **El primer mes gratis** (Víctor, 25-dic): el análisis, el progreso, MUEVET+ IA y el informe en PDF. Está en el texto
+- Ves lo que levantas · Ves lo que descuidas · Ves si de verdad mejoras.
+- **El primer mes gratis** (Víctor, 25-dic): el análisis, el progreso y la IA. Está en el texto
   que la persona acepta, así que **la app tiene que darlo el día que salga**. Hoy en la app no hay ningún cobro.
 
 ## El formulario
 
-Está escrito una vez (`#apuntate`); los otros dos sitios son copias que hace `lista.js` en cada `[data-lista-copia]`.
+Está escrito una vez (`#apuntate`); el del final es una copia que hace `lista.js` en `[data-lista-copia]`.
 Con cada correo se guarda el texto que la persona tenía delante y `PERMISO_VERSION`. Si cambia `.li-label` o
 `.li-permiso`, se sube `PERMISO_VERSION`.
 
-- Escribir menos: `@gmail.com`, `@hotmail.com`… a un toque; «¿Querías decir…?» si el dominio tiene una errata.
+- «¿Querías decir…?» solo sale si el dominio tiene una errata.
 - **500 plazas**: el mes gratis es para las 500 primeras personas (Víctor, 25-dic). Al llegar a 500 la página quita la
   oferta sola y deja solo el aviso. Quién la tiene: los que llevan `-mes` al final de `permiso.version`.
 - **Cuántas van** («Ya van más de 200»): el número de verdad, de `lista.muevetmas.com/cuantos`, hacia abajo a decenas y a
   partir de 51. Antes, o si el servidor no contesta, no sale. En local, `?ejemplo=200` y `?ejemplo=500` para mirarlo.
 - **«Antes que nadie» es una promesa**: el correo con el enlace se manda antes de anunciar la salida en redes.
-- «Avísame cuando salga» (`#fija`) acompaña cuando no hay ningún formulario a la vista.
 
 ## Dónde van los correos
 
@@ -80,11 +73,11 @@ el día y el texto aceptado.
 
 `muevetmas.com/?de=reel-como`, `?de=historia`… Sin marca, cuenta Instagram o TikTok si se abre desde ahí.
 
-## Antes de publicar
+## Publicada
 
-- [ ] `lista.muevetmas.com` publicado y probado con un correo de verdad.
-- [ ] La fecha en `privacidad.html` (pone «[FECHA DE PUBLICACIÓN]»).
-- [ ] El texto de la nota y el apartado de privacidad: vistos por la gestoría, o la decisión de Víctor.
-- [ ] «Publica» de Víctor.
+El 25-dic-2026. Si cambia el texto que se acepta: se cambia en `index.html`, se sube `PERMISO_VERSION` y se revisa
+`privacidad.html`.
+
+Para volver a publicar: primero `lista.muevetmas.com` (si cambia), luego push a `main`.
 
 El día que salga la app, el correo que se mande tiene que llevar cómo darse de baja.
