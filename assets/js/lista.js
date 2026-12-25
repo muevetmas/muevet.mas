@@ -9,8 +9,8 @@
    ════════════════════════════════════════════════════════════════ */
 (() => {
   'use strict';
-  const PERMISO_VERSION = 'lista-2026-12-25d';   // cámbiala si cambias la frase de .li-permiso o la de .li-label
-  const MOVIL_3D = './movil3d.js?v=2026-12-25a';
+  const PERMISO_VERSION = 'lista-2026-12-25e';   // cámbiala si cambias la frase de .li-permiso o la de .li-label
+  const MOVIL_3D = './movil3d.js?v=2026-12-25g';
 
   const d = document, raiz = d.documentElement, $ = (s, c = d) => c.querySelector(s), $$ = (s, c = d) => [...c.querySelectorAll(s)];
   const qs = new URLSearchParams(location.search), navegador = navigator.userAgent || '';
@@ -112,6 +112,60 @@
   if (ejemplo) plazas({ n: ejemplo, lleno: ejemplo >= PLAZAS });
   else fetch(API + '/cuantos', { credentials: 'omit' }).then((x) => (x.ok ? x.json() : {})).then(plazas).catch(() => { /* sin número no se enseña nada */ });
 
+  /* ── «Avísame» arriba: solo cuando no hay ningún correo a la vista ── lleva al de la portada y pone el cursor */
+  const ir = $('[data-ir]');
+  if (ir && window.IntersectionObserver) {
+    const vistos = new Set();
+    const pinta = () => { const si = !vistos.size && !raiz.classList.contains('ya-apuntado'); ir.classList.toggle('se-ve', si); ir.tabIndex = si ? 0 : -1; ir.setAttribute('aria-hidden', String(!si)); };
+    const ojo = new IntersectionObserver((es) => { for (const e of es) e.isIntersecting ? vistos.add(e.target) : vistos.delete(e.target); pinta(); });
+    altas.forEach((a) => { vistos.add(a.caja); ojo.observe(a.caja); });
+    ir.addEventListener('click', (e) => {
+      e.preventDefault();
+      const { caja, form } = altas[0];   // siempre al de la portada: arriba del todo hay sitio para subirlo por encima del teclado
+      form.elements.email.focus({ preventScroll: true });
+      caja.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  }
+
+  /* ── La comparación: cada fila se enciende al llegar ── */
+  const filas = $$('.li-tabla tr');
+  if (window.IntersectionObserver) { const ojo = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('se-ve'); ojo.unobserve(e.target); } }), { rootMargin: '0px 0px -14% 0px' }); filas.forEach((f) => ojo.observe(f)); }
+  else filas.forEach((f) => f.classList.add('se-ve'));
+
+  /* ── Los cuatro juegos: bajar es jugar ──
+     El 3D avisa de por dónde vas en cada apartado (p, de 0 a 1), así todo va al compás del móvil. Cada pieza dice en el HTML entre
+     qué dos momentos entra (data-a, data-b → --t) y, si se va, entre cuáles (data-c, data-d → --s). */
+  const corta = (x) => Math.min(1, Math.max(0, x)), frena = (x) => 1 - Math.pow(1 - x, 3), parejo = (x) => x * x * (3 - 2 * x);
+  const tramo = (p, a, b, f = frena) => f(corta((p - a) / (b - a)));
+  const coma = (x) => String(x).replace('.', ',');
+  const CUENTAS = {
+    barra: (p) => 20 + 40 * (p > .22) + 40 * (p > .44) + 20 * (p > .66),   // cambia cuando los discos llegan, como al cargar de verdad
+    anillo: (p) => Math.round(83 * tramo(p, .36, .78, parejo)),
+    cuerpo: (p) => 2 + Math.round(2 * tramo(p, .3, .5, parejo)),
+    linea: (p) => '+' + coma(Math.round(5 * tramo(p, .04, .72, parejo)) * 2.5),
+  };
+  /* El cuerpo de la app, girado fotograma a fotograma: 28 de media vuelta y 8 en que se enciende lo que falta */
+  const CUERPO = { giro: 28, foco: 8, fotos: null, ultimo: -1 };
+  const pintaCuerpo = (lienzo, p) => {
+    if (!CUERPO.fotos) CUERPO.fotos = Array.from({ length: CUERPO.giro + CUERPO.foco }, (_, i) => { const f = new Image(); f.decoding = 'async'; f.onload = () => { CUERPO.ultimo = -1; }; f.src = `assets/img/lista/cuerpo/${String(i).padStart(2, '0')}.webp`; return f; });
+    let n = Math.round(tramo(p, .02, .5, parejo) * (CUERPO.giro - 1)); if (p > .5) n = CUERPO.giro - 1 + Math.round(corta((p - .5) / .14) * CUERPO.foco);
+    if (n === CUERPO.ultimo) return;
+    let f = CUERPO.fotos[n]; if (!f.complete || !f.naturalWidth) f = CUERPO.fotos.slice(0, n + 1).reverse().find((x) => x.complete && x.naturalWidth);   // la última que haya llegado
+    if (!f) return;
+    CUERPO.ultimo = n; const c = lienzo.getContext('2d'); c.clearRect(0, 0, lienzo.width, lienzo.height); c.drawImage(f, 0, 0, lienzo.width, lienzo.height);
+  };
+  const juegos = {};
+  $$('.li-cap').forEach((s) => { juegos[s.dataset.escena] = { p: -1, piezas: $$('[data-a]', s).map((el) => ({ el, a: +el.dataset.a, b: +el.dataset.b, c: el.dataset.c && +el.dataset.c, d: el.dataset.d && +el.dataset.d })), numero: $('[data-cuenta]', s), cuerpo: $('.j-cuerpo', s) }; });
+  const paso = (n, p) => {
+    const j = juegos[n]; if (!j) return;
+    if (j.cuerpo) pintaCuerpo(j.cuerpo, p);
+    if (Math.abs(j.p - p) < .0004) return;
+    j.p = p;
+    for (const x of j.piezas) { const suave = x.el.matches('.j-lleno, .es-traza, .j-cuerpo') ? parejo : frena; x.el.style.setProperty('--t', tramo(p, x.a, x.b, suave).toFixed(4)); if (x.d) x.el.style.setProperty('--s', tramo(p, x.c, x.d, parejo).toFixed(4)); }
+    if (j.numero) { const v = String(CUENTAS[j.numero.dataset.cuenta](p)); if (v !== j.numero.textContent) j.numero.textContent = v; }
+  };
+  const sueltaJuegos = () => { for (const n in juegos) { const j = juegos[n]; j.piezas.forEach((x) => { x.el.style.removeProperty('--t'); x.el.style.removeProperty('--s'); }); if (j.numero) j.numero.textContent = CUENTAS[j.numero.dataset.cuenta](1); } $$('.li-dicho').forEach((x) => { x.style.opacity = x.style.visibility = ''; }); };
+
   /* ── El móvil en 3D: después de pintar la página, nunca antes ──
      El vídeo del móvil plano se aparta para no bajar dos veces lo mismo; si el 3D no puede ir, vuelve. */
   if (!raiz.classList.contains('va-3d')) return;
@@ -119,10 +173,10 @@
   if (cinta) cinta.remove();
   const plano = (e) => {
     if (e) console.info('Móvil en 3D: no puede ir aquí; se queda el plano.', e.message || e);
-    raiz.classList.remove('va-3d', 'lista-3d');
+    raiz.classList.remove('va-3d', 'lista-3d'); sueltaJuegos();
     if (cinta && !cinta.isConnected) { marco.insertBefore(cinta, marco.querySelector('.clip-play')); cinta.addEventListener('playing', () => marco.classList.add('is-ready'), { once: true }); cinta.src = cinta.dataset.src; cinta.play().catch(() => {}); }
   };
-  const carga = () => import(MOVIL_3D).then((m) => m.arranca({ viaje: d.getElementById('viaje'), escenario: d.getElementById('escenario'), lienzo: d.getElementById('lienzo'), falla: plano })).catch(plano);
+  const carga = () => import(MOVIL_3D).then((m) => m.arranca({ viaje: d.getElementById('viaje'), escenario: d.getElementById('escenario'), lienzo: d.getElementById('lienzo'), paso, falla: plano })).catch(plano);
   const luego = () => (window.requestIdleCallback ? requestIdleCallback(carga, { timeout: 1200 }) : setTimeout(carga, 200));
   if (d.readyState === 'complete') luego(); else addEventListener('load', luego, { once: true });
 })();

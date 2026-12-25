@@ -21,16 +21,21 @@ const mezcla = (a, b, t) => a + (b - a) * t;
 /* Cómo está el móvil en cada apartado. giro: grados sobre el eje vertical (sigue contando de una escena a otra, así
    entre dos escenas puede dar la vuelta entera); cabeceo y ladeo, los otros dos ejes. movil/ancho: pantalla estrecha/ancha. */
 const POSES = {
-  portada:   { ancho: [-24, 7, 3],     movil: [-15, 13, 3],    pantalla: 'hoy',       noche: 1, halo: 1 },
-  saber:     { ancho: [-206, 5, -5],   movil: [-204, 7, -5],   pantalla: 'hoy',       noche: 0, halo: .35 },
-  hoy:       { ancho: [-384, 5, 2],    movil: [-376, 5, 1.5],  pantalla: 'hoy',       noche: 0, halo: .8 },
-  entrenar:  { ancho: [-337, 5, -2],   movil: [-344, 5, -1.5], pantalla: 'entrenar',  noche: 0, halo: .35 },
-  habitos:   { ancho: [-384, 5, 2],    movil: [-376, 5, 1.5],  pantalla: 'habitos',   noche: 0, halo: .8 },
-  objetivo:  { ancho: [-337, 5, -2],   movil: [-344, 5, -1.5], pantalla: 'objetivo',  noche: 0, halo: .45 },
-  analisis:  { ancho: [-384, 5, 2],    movil: [-376, 5, 1.5],  pantalla: 'analisis',  noche: 0, halo: .35 },
-  evolucion: { ancho: [-337, 5, -2],   movil: [-344, 5, -1.5], pantalla: 'evolucion', noche: 0, halo: .35 },
-  mas:       { ancho: [-396, 40, 22],  movil: [-420, 20, 14],  pantalla: 'habitos',   noche: 0, halo: .5 },
-  final:     { ancho: [-744, 7, 3],    movil: [-735, 13, 3],   pantalla: 'hoy',       noche: 1, halo: 1 },
+  portada:  { ancho: [-24, 7, 3],     movil: [-15, 13, 3],    pantalla: 'hoy',      noche: 0, halo: .3 },
+  entrenar: { ancho: [-352, 3, 0],    movil: [-354, 3, 0],    pantalla: 'entrenar', noche: 0, halo: 0 },
+  hoy:      { ancho: [-712, 3, 0],    movil: [-714, 3, 0],    pantalla: 'hoy',      noche: 0, halo: 0 },
+  analisis: { ancho: [-744, 4, 2],    movil: [-740, 5, 1.5],  pantalla: 'analisis', noche: 0, halo: 0 },
+  objetivo: { ancho: [-1070, 4, -3],  movil: [-1072, 5, -2],  pantalla: 'objetivo', noche: 0, halo: 0 },
+  dif:      { ancho: [-1250, 10, 14], movil: [-1250, 10, 14], pantalla: 'objetivo', noche: 0, halo: 0 },
+  final:    { ancho: [-1464, 7, 3],   movil: [-1455, 13, 3],  pantalla: 'terminar', noche: 1, halo: .9 },
+};
+/* Los apartados que se quedan pegados (.li-cap): qué hace el móvil mientras bajas por ellos. p: por dónde vas, de 0 a 1;
+   fuera: espera a la derecha, sin verse; dx: cuánto se aparta de su hueco (en anchos de pantalla, o de la columna en pantallas anchas); dy: en altos del móvil; k: tamaño. */
+const JUEGOS = {
+  entrenar: [{ p: 0 }, { p: .74, giro: 8 }, { p: 1, giro: 8 }],
+  hoy:      [{ p: 0, giro: -6 }, { p: .36 }, { p: .6, k: 1.035 }, { p: .78 }, { p: 1 }],
+  analisis: [{ p: 0, fuera: true, giro: 120 }, { p: .5, fuera: true, giro: 120 }, { p: .8, dx: .225, k: .86 }, { p: 1, dx: .225, k: .86 }],
+  objetivo: [{ p: 0, dy: -.07, k: .92, ladeo: -2 }, { p: .72, dy: .035, k: .92, ladeo: 3 }, { p: 1, dy: .035, k: .92, ladeo: 3 }],
 };
 
 /* ── El iPhone. Unidades: su alto es 1 ── */
@@ -183,7 +188,7 @@ const AURA_FRAG = `
     gl_FragColor = vec4(vec3(.784, .878, 0.) * luz + g, som + luz * (1. - noche) * .55 + g);
   }`;
 
-export function arranca({ raiz = document.documentElement, viaje, escenario, lienzo, falla = () => {} }) {
+export function arranca({ raiz = document.documentElement, viaje, escenario, lienzo, paso = () => {}, falla = () => {} }) {
   const d = document, fino = matchMedia('(hover: hover) and (pointer: fine)').matches, ancho = matchMedia('(min-width: 900px)');
   const renderer = new WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -200,14 +205,14 @@ export function arranca({ raiz = document.documentElement, viaje, escenario, lie
   const pide = (n) => {
     let q = pantallas[n]; if (q) return q;
     q = pantallas[n] = { foto: null, video: null, tv: null, lista: null };
-    q.lista = new Promise((ok) => { const i = new Image(); i.decoding = 'async'; i.onload = () => { const t = nivel(new Texture(i)); t.needsUpdate = true; q.foto = t; ok(true); }; i.onerror = () => ok(false); i.src = `assets/img/lista/${n}.jpg`; });
+    q.lista = new Promise((ok) => { const i = new Image(); i.decoding = 'async'; i.onload = () => { const t = nivel(new Texture(i)); t.needsUpdate = true; q.foto = t; ok(true); }; i.onerror = () => ok(false); i.src = `assets/img/lista/${n}.jpg?v=2`; });
     return q;
   };
   const enciende = (n) => {
     const q = pide(n);
     if (!q.video) {
       const v = q.video = d.createElement('video');
-      Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', src: `assets/img/lista/${n}.mp4` });
+      Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', src: `assets/img/lista/${n}.mp4?v=2` });
       v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.tabIndex = -1; v.className = 'li-cinta'; escenario.appendChild(v);
       v.addEventListener('timeupdate', () => { if (!q.tv && v.currentTime > 0 && v.readyState >= 2) q.tv = nivel(new VideoTexture(v)); });
     }
@@ -223,7 +228,7 @@ export function arranca({ raiz = document.documentElement, viaje, escenario, lie
   const aura = new Mesh(new PlaneGeometry(2.6, 2.6), matAura); aura.renderOrder = -5; escena.add(aura, movil);
 
   /* ── Las paradas: dónde está cada hueco cuando su apartado está delante ── */
-  const secciones = [...viaje.querySelectorAll('[data-escena]')].map((el) => ({ el, n: el.dataset.escena, hueco: el.querySelector('.li-hueco'), texto: el.querySelector('.li-esc-t') }));
+  const secciones = [...viaje.querySelectorAll('[data-escena]')].map((el) => ({ el, n: el.dataset.escena, hueco: el.querySelector('.li-hueco'), texto: el.querySelector('.li-dicho'), cap: el.classList.contains('li-cap') }));
   let W = 1, H = 1, dpr = 1, paradas = [], topeDpr = 2, textos = [];
   const arriba = (el) => el.getBoundingClientRect().top + scrollY;
   function mide() {
@@ -233,21 +238,28 @@ export function arranca({ raiz = document.documentElement, viaje, escenario, lie
     camara.aspect = W / H; camara.position.z = H / (2 * Math.tan(camara.fov * RAD / 2)); camara.updateProjectionMatrix();
     const fin = Math.max(0, d.documentElement.scrollHeight - innerHeight), v = ancho.matches ? 'ancho' : 'movil';
     paradas = [];
+    let tamAntes = H * .5;
     for (const s of secciones) {
-      const p = POSES[s.n], alto = s.el.offsetHeight, y0 = arriba(s.el), r = s.hueco.getBoundingClientRect();
-      const cx = r.left + r.width / 2, cy = r.top + scrollY + r.height / 2, [giro, cabeceo, ladeo] = p[v];
+      const p = POSES[s.n], alto = s.el.offsetHeight, y0 = arriba(s.el), [giro, cabeceo, ladeo] = p[v];
+      if (!s.hueco) {   // la comparación: el móvil se va por arriba, siguiendo la línea, y deja sitio
+        for (const e of [y0 - innerHeight * .42, y0 + alto - innerHeight]) paradas.push({ n: s.n, p, s: sujeta(e, 0, fin), x: W * .9, y: H * .75, tam: tamAntes * .8, giro, cabeceo, ladeo });
+        continue;
+      }
+      const r = s.hueco.getBoundingClientRect(), cx = r.left + r.width / 2;
       const base = { n: s.n, p, x: cx - W / 2, tam: r.height, giro, cabeceo, ladeo };
-      const en = (scroll, mas = {}) => { const t = sujeta(scroll, 0, fin); paradas.push({ ...base, s: t, y: H / 2 - (cy - t), ...mas }); };   // pegado a la página, salvo que se diga otra cosa
-      const fijo = 'fijo' in s.hueco.dataset && ancho.matches;
+      if (s.cap) {   // pegado: su sitio es el de la hoja que se queda quieta, no el de la página
+        const hoja = s.hueco.closest('.li-juego'), dy = r.top - hoja.getBoundingClientRect().top + r.height / 2, y = H / 2 - dy, uw = ancho.matches ? W * .44 : W;
+        s.s0 = y0; s.s1 = y0 + alto - hoja.offsetHeight;
+        for (const k of JUEGOS[s.n]) paradas.push({ ...base, lineal: true, s: sujeta(mezcla(s.s0, s.s1, k.p), 0, fin), x: k.fuera ? W / 2 + r.height : base.x + (k.dx || 0) * uw, y: y - (k.dy || 0) * -r.height, tam: r.height * (k.k || 1), giro: giro + (k.giro || 0), ladeo: ladeo + (k.ladeo || 0) });
+        tamAntes = r.height; continue;
+      }
+      const cy = r.top + scrollY + r.height / 2;
+      const en = (scroll, mas = {}) => { const e = sujeta(scroll, 0, fin); paradas.push({ ...base, s: e, y: H / 2 - (cy - e), ...mas }); };   // pegado a la página, salvo que se diga otra cosa
       if (s.n === 'portada') { en(0); if (cy > H * .62) en(cy - H * .52); }   // en el teléfono asoma bajo el correo: primero sube con la página
-      else if (fijo) { en(y0 - H * .04, { y: -H * .02 }); en(y0 + alto - H * .94, { y: -H * .02 }); }   // quieto mientras pasa la lista
-      else if (s.n === 'final') { if (!ancho.matches) en(cy - H * 1.4, { salta: true, giro: giro + 200 }); en(cy - H * (ancho.matches ? .52 : .46)); en(fin); }
-      else if (ancho.matches) en(cy - H * .52);
-      else if (s.n === 'mas') { en(cy - H * .46); en(Math.max(cy + r.height * .8, y0 + alto - H)); }
-      else { en(y0 + alto / 2 - H / 2); en(y0 + alto / 2 - H * .41); }   // un poco con la página, para que el texto no le pase por encima
+      else { en(cy - H * 1.4, { salta: true, giro: giro + 200 }); en(cy - H * (ancho.matches ? .52 : .46)); en(fin); }
     }
     paradas.sort((a, b) => a.s - b.s);
-    textos = secciones.filter((s) => s.texto).map((s) => { const p = paradas.filter((z) => z.n === s.n); return { texto: s.texto, a: p[0].s, b: p[p.length - 1].s }; });
+    textos = secciones.filter((s) => s.cap).map((s) => ({ n: s.n, texto: s.texto, a: s.s0, b: s.s1 }));
   }
 
   /* ── El dedo: gira 1:1, sale con su inercia y vuelve a la postura del apartado (dando la vuelta entera si iba fuerte) ── */
@@ -286,7 +298,7 @@ export function arranca({ raiz = document.documentElement, viaje, escenario, lie
   const muelle = (x, v, meta, resp, amort, dt) => { const w = VUELTA / resp, n = Math.ceil(dt / .008), h = dt / n; for (let i = 0; i < n; i++) { v += (-w * w * (x - meta) - 2 * amort * w * v) * h; x += v * h; } return [x, v]; };
 
   /* ── El bucle ── */
-  let vivo = false, roto = false, visible = true, antes = 0, sc = scrollY, lentos = 0, cuenta = 0, seguidas = 0, entrada = 0, pinta = false;
+  let vivo = false, roto = false, visible = true, antes = 0, sc = scrollY, scAntes = scrollY, lentos = 0, cuenta = 0, seguidas = 0, entrada = 0, pinta = false;
   const est = { fps: 0, n: '', dpr: 0, giro: 0 };
   function cuadro(t) {
     if (!vivo) return;
@@ -294,12 +306,13 @@ export function arranca({ raiz = document.documentElement, viaje, escenario, lie
     const dt = sujeta((t - antes) / 1000, .001, .05); antes = t;
     if (!paradas.length) return;
     /* si va justo de fuerza, menos píxeles antes que menos fluidez */
-if (dt > .024) lentos++;
+    if (dt > .024) lentos++;
     if (++cuenta >= 60) { est.fps = Math.round(60000 / (t - (est.t0 || t - 1000))); est.t0 = t; seguidas = lentos > 26 ? seguidas + 1 : 0; if (seguidas > 1 && dpr > 1.3) { topeDpr = Math.max(1.3, dpr - .35); seguidas = 0; mide(); } lentos = cuenta = 0; }
-    sc = Math.abs(scrollY - sc) > H * 2.5 ? scrollY : mezcla(sc, scrollY, 1 - Math.exp(-dt * 13));
+    const salto = Math.abs(scrollY - scAntes) > H * .5; scAntes = scrollY;   // «Avísame» o un enlace: de golpe, no de camino
+    sc = salto || Math.abs(scrollY - sc) > H * 2.5 ? scrollY : mezcla(sc, scrollY, 1 - Math.exp(-dt * 13));
     let i = 0; while (i < paradas.length - 2 && sc >= paradas[i + 1].s) i++;
     const A = paradas[i], B = paradas[i + 1] || A, u = B.s > A.s ? sujeta((sc - A.s) / (B.s - A.s), 0, 1) : 0;
-    const e = B.salta ? +(u >= .5) : suave(.12, .88, u), q = suave(.36, .66, u), ey = A.n === B.n ? u : e;
+    const e = B.salta ? +(u >= .5) : A.n === B.n && A.lineal ? suave(0, 1, u) : suave(.1, .9, u), q = suave(.36, .66, u), ey = A.n === B.n && !A.lineal ? u : e;
 
     if (mano.coge) { /* manda el dedo */ }
     else if (mano.espera > 0) mano.espera -= dt;
@@ -328,9 +341,11 @@ if (dt > .024) lentos++;
     for (const n in pantallas) if (!(n === a && veA) && !(n === b && veB)) apaga(n);
     matPantalla.uniforms.a.value = imagen(a); matPantalla.uniforms.b.value = imagen(b); matPantalla.uniforms.paso.value = a === b ? 0 : q;
 
-    /* El texto de cada apartado se va antes de que el móvil pase por encima */
+    /* Cada apartado: por dónde va su juego, y su texto, que llega con el móvil ya en su sitio y se va antes de que se mueva */
     for (const s of textos) {
-      const antesDe = (s.a - sc) / H, pasado = (sc - s.b) / H, o = s.texto.contains(d.activeElement) ? 1 : antesDe > 0 ? 1 - suave(.3, .7, antesDe) : ancho.matches ? 1 - suave(.2, .5, pasado) : 1 - suave(.02, .15, pasado);
+      const antesDe = (s.a - sc) / H, pasado = (sc - s.b) / H;
+      if (antesDe < 1.6 && pasado < 1.2) paso(s.n, sujeta((sc - s.a) / (s.b - s.a), 0, 1));
+      const o = antesDe > 0 ? 1 - suave(0, .09, antesDe) : 1 - suave(.01, .12, pasado);   // casi en su sitio: así no pasa por encima del móvil
       if (s.o !== o) { s.o = o; s.texto.style.opacity = o === 1 ? '' : o.toFixed(3); s.texto.style.visibility = o < .01 ? 'hidden' : ''; }
     }
     const enPortada = A.n === 'portada' && (B.n === 'portada' || u < .12);
