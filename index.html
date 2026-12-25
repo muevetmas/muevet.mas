@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>MUEVET+ · Deja de entrenar a ciegas</title>
-<meta name="description" content="La app que te dice cómo llegas hoy, guarda lo que levantas y te enseña si de verdad mejoras. Deja tu correo y te mando el enlace el día que salga.">
+<meta name="description" content="La app que te dice cómo llegas hoy, guarda lo que levantas y te enseña si de verdad avanzas. Deja tu correo y te mando el enlace el día que salga. El primer mes, gratis para las 500 primeras personas.">
 <meta name="theme-color" content="#0A0A0A">
 <meta name="muevet-visitas" content="https://script.google.com/macros/s/AKfycbyUQ78zyX-KNG678skX3aMVp2oLNX0NDqJ-VB16aCrIBTIgBAlUr40CfPWfdNPXLl1znw/exec">
 
@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://muevetmas.com/">
 <meta property="og:site_name" content="MUEVET+">
 <meta property="og:title" content="MUEVET+ · Deja de entrenar a ciegas">
-<meta property="og:description" content="Muy pronto en la App Store. Deja tu correo y te mando el enlace el día que salga.">
+<meta property="og:description" content="Muy pronto en la App Store. Deja tu correo y te mando el enlace el día que salga. El primer mes, gratis para las 500 primeras personas.">
 <meta property="og:image" content="https://muevetmas.com/assets/img/og-cover.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -27,7 +27,7 @@
 <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/main.css?v=2026-11-12a">
-<link rel="stylesheet" href="assets/css/lista.css?v=2026-12-25a">
+<link rel="stylesheet" href="assets/css/lista.css?v=2026-12-25c">
 <!-- ¿Puede ir el móvil en 3D? Se decide antes de pintar, para que nada salte. No va con «reducir movimiento», ahorro de datos,
      conexión muy lenta o sin WebGL 2: queda el móvil plano. -->
 <script>
@@ -68,23 +68,34 @@
 <section class="li-hero tone-dark" id="top" data-escena="portada" aria-labelledby="h-hero">
   <div class="wrap li-hero-in">
     <div class="li-copy">
-      <h1 id="h-hero" class="d1 li-title">Deja de entrenar <em>a&nbsp;ciegas.</em></h1>
-      <p class="li-sub">La app que te dice cómo llegas hoy, guarda lo que levantas y te enseña si de verdad mejoras. <strong>Muy pronto en la App Store.</strong></p>
+      <h1 id="h-hero" class="d1 li-title">Entrenas. <em>¿Y&nbsp;mejoras?</em></h1>
+      <p class="li-sub">La app que te enseña si de verdad avanzas entrenando. <strong>Muy pronto en la App Store.</strong></p>
 
       <div class="li-alta" id="apuntate" data-lista>
         <form class="li-form" novalidate>
-          <label class="li-label" for="l-email">Deja tu correo y te mando el enlace el día que salga.</label>
+          <label class="li-label" for="l-email">
+            <b>Serás de los primeros en descargarla.</b>
+            <span><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>El enlace, antes que nadie.</span>
+            <span data-mes><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Tu primer mes, gratis.</span>
+          </label>
           <div class="li-campo">
-            <input id="l-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="160" placeholder="Tu correo" aria-describedby="listaNota listaEstado" required>
+            <input id="l-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="160" enterkeyhint="send" placeholder="Tu correo" aria-describedby="listaNota listaEstado" required>
             <button class="btn" type="submit">Avísame</button>
+          </div>
+          <div class="li-atajos" role="group" aria-label="Acabar el correo con un toque" hidden></div>
+          <div class="li-duda" hidden><p>¿Querías decir <strong class="li-duda-c"></strong>?</p><div><button class="li-ficha es-si" type="button" data-duda="si">Sí, ese</button><button class="li-ficha" type="button" data-duda="no">No, está bien</button></div></div>
+          <div class="li-plazas" data-mes>
+            <p class="li-plazas-t"><b>500</b> <span>plazas. El mes gratis es solo para las 500 primeras personas.</span></p>
+            <div class="li-ya" hidden><div><i></i><p></p></div></div>
           </div>
           <p class="li-trampa" aria-hidden="true"><label>No rellenes esto <input name="web" type="text" tabindex="-1" autocomplete="off"></label></p>
           <p class="li-estado" id="listaEstado" role="status" aria-live="polite"></p>
           <p class="li-nota" id="listaNota"><span class="li-permiso">Te escribo solo por la app: cuándo sale y cómo entrar. Te borras cuando quieras.</span> <a href="privacidad.html#lista">Privacidad</a></p>
         </form>
         <div class="li-hecho" tabindex="-1" hidden>
-          <p class="li-hecho-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Hecho.</p>
-          <p class="li-hecho-x">El día que salga MUEVET+ te llega el enlace a <strong class="li-correo"></strong>.</p>
+          <p class="li-hecho-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Estás dentro.</p>
+          <p class="li-hecho-x">Serás de los primeros: el día que salga MUEVET+ te llega el enlace a <strong class="li-correo"></strong><span data-mes>, con tu primer mes gratis</span>.</p>
+          <button class="btn btn-sm li-manda" type="button">Mándasela a quien entrena contigo</button>
         </div>
         <noscript><p class="li-estado">Para apuntarte hace falta JavaScript. También puedes escribirme por Instagram: @muevet.mas.</p></noscript>
       </div>
@@ -109,50 +120,47 @@
 <!-- ═══ AMANECER ═══ -->
 <div class="fade fade-n2d" aria-hidden="true"></div>
 
-<section class="li-saber tone-day" data-escena="saber" aria-labelledby="h-saber">
+<!-- ▓▓ LA PRUEBA — cinco toques y el número: la misma cuenta que la app (lib/utils, calcReadinessScore). Se hace en el
+     navegador: ni se guarda ni se envía. En el teléfono el móvil 3D espera escondido detrás de la tarjeta; en ancho, al lado. ▓▓ -->
+<section class="li-prueba tone-day" id="prueba" data-escena="hoy" aria-labelledby="h-prueba">
   <div class="wrap">
-    <div class="li-hueco" aria-hidden="true"></div>
-    <div class="li-esc-t"><h2 id="h-saber" class="d2">Entrenar es <em>saber.</em></h2></div>
-  </div>
-</section>
-
-<!-- ▓▓ LO QUE TE DA LA APP — cada uno: assets/img/lista/<escena>.mp4 + .jpg ▓▓ -->
-<section class="li-esc va-dcha tone-day" data-escena="hoy">
-  <div class="wrap">
-    <div class="li-hueco" aria-hidden="true"></div>
-    <div class="li-esc-t">
-      <h3>Cómo llegas hoy</h3>
-      <p>Contestas unas preguntas por la mañana y sabes si toca apretar o aflojar.</p>
+    <div class="li-prueba-t">
+      <h2 id="h-prueba" class="d2">Pruébala <em>ahora.</em></h2>
+      <p>Cinco toques. La misma cuenta que hace la app cada mañana.</p>
+    </div>
+    <div class="li-prueba-c">
+      <div class="li-hueco" aria-hidden="true"></div>
+      <div class="li-tarjeta tone-dark" id="tarjeta">
+        <div class="li-preg" id="preg">
+          <p class="li-paso"><span id="pregN">1 de 5</span><button class="li-atras" id="pregAtras" type="button" hidden>Anterior</button></p>
+          <h3 class="li-preg-t" id="pregT" tabindex="-1">¿Cómo has dormido?</h3>
+          <p class="li-palabra" id="pregP" aria-hidden="true"></p>
+          <div class="li-regla" id="regla" role="group" aria-labelledby="pregT"></div>
+          <p class="li-extremos" aria-hidden="true"><span id="pregA">Muy malo</span><span id="pregB">Excelente</span></p>
+          <p class="li-queda">Se calcula aquí mismo: no se guarda ni se envía.</p>
+        </div>
+        <div class="li-res" id="res" tabindex="-1" hidden>
+          <div class="li-aro">
+            <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="fondo" cx="100" cy="100" r="88"/><circle class="luz" id="aroLuz" cx="100" cy="100" r="88" pathLength="100" transform="rotate(-90 100 100)"/></svg>
+            <p><b id="resN">0</b><span>de 100</span></p>
+          </div>
+          <p class="li-res-t" id="resT"></p>
+          <p class="li-res-x">Eso es hoy. En la app lo contestas cada mañana y, con ocho días apuntados, te dice si hoy es normal en ti.</p>
+          <div data-lista-copia="apuntate-prueba"></div>
+          <button class="li-atras" id="resOtra" type="button">Repetir la prueba</button>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
+<!-- ▓▓ LO QUE TE DA LA APP — cada uno: assets/img/lista/<escena>.mp4 + .jpg ▓▓ -->
 <section class="li-esc  tone-day" data-escena="entrenar">
   <div class="wrap">
     <div class="li-hueco" aria-hidden="true"></div>
     <div class="li-esc-t">
       <h3>Lo que levantas</h3>
       <p>Cada serie se queda guardada. La próxima vez ya sabes de dónde partes.</p>
-    </div>
-  </div>
-</section>
-
-<section class="li-esc va-dcha tone-day" data-escena="habitos">
-  <div class="wrap">
-    <div class="li-hueco" aria-hidden="true"></div>
-    <div class="li-esc-t">
-      <h3>Lo que repites</h3>
-      <p>Eliges tus hábitos y ves cuántos días seguidos los llevas cumpliendo.</p>
-    </div>
-  </div>
-</section>
-
-<section class="li-esc  tone-day" data-escena="objetivo">
-  <div class="wrap">
-    <div class="li-hueco" aria-hidden="true"></div>
-    <div class="li-esc-t">
-      <h3>Lo que te falta</h3>
-      <p>Le pones números y fecha a lo que quieres. Ves cuánto te queda.</p>
     </div>
   </div>
 </section>
@@ -179,20 +187,16 @@
 
 <section class="li-mas tone-day" data-escena="mas" aria-labelledby="h-mas">
   <div class="wrap">
-    <div class="li-hueco" data-fijo aria-hidden="true"></div>
+    <div class="li-hueco" aria-hidden="true"></div>
     <div class="li-mas-t">
-      <h2 id="h-mas" class="d3" data-rv>Y todo esto.</h2>
+      <h2 id="h-mas" class="d2"><span data-mes>Tu primer mes, <em>con todo gratis.</em></span><span data-sin-mes hidden>Y todo <em>esto.</em></span></h2>
+      <p class="li-mas-x" data-mes>El análisis, el progreso, MUEVET+ IA y el informe en PDF, abiertos ese mes para las 500 primeras personas. Después, decides&nbsp;tú.</p>
+      <p class="li-mas-x" data-sin-mes hidden>El análisis, el progreso, MUEVET+ IA y el informe en PDF.</p>
+      <h3 class="li-mas-h">También lleva</h3>
       <ul class="li-mas-lista">
-        <li data-rv><h3>Resistencia</h3><p>Siete zonas para correr a tu ritmo, sacadas de tu propia prueba.</p></li>
-        <li data-rv><h3>Medidas del cuerpo</h3><p>Pliegues, perímetros y diámetros, y si el cambio es real o cabe en el error de medida.</p></li>
-        <li data-rv><h3>Nutrición</h3><p>Tus cifras y las de hoy, una al lado de la otra.</p></li>
-        <li data-rv><h3>Ciclo menstrual</h3><p>Lo apuntas si quieres. Solo lo ves tú.</p></li>
-        <li data-rv><h3>Partidos y carreras</h3><p>Los días que quedan, siempre a la vista.</p></li>
-        <li data-rv><h3>Tu entrenador</h3><p>Te manda las sesiones a la app. Tú decides qué ve.</p></li>
-        <li data-rv><h3>MUEVET+ IA</h3><p>Te explica tus propios datos. Solo si tú la aceptas.</p></li>
-        <li data-rv><h3>Informe en PDF</h3><p>Tu perfil, para enseñárselo a quien quieras.</p></li>
-        <li data-rv><h3>Tus datos</h3><p>Te los llevas o los borras cuando quieras.</p></li>
+        <li>Hábitos</li><li>Objetivos con fecha</li><li>Correr por zonas</li><li>Medidas del cuerpo</li><li>Nutrición</li><li>Ciclo menstrual</li><li>Partidos y carreras</li><li>Tu entrenador</li>
       </ul>
+      <p class="li-mas-x">Tus datos son tuyos: te los llevas o los borras cuando quieras.</p>
     </div>
   </div>
 </section>
@@ -204,30 +208,17 @@
   <div class="wrap">
     <div class="li-hueco" aria-hidden="true"></div>
     <div class="li-fin-in">
-      <h2 id="h-final" class="d2 li-fin-t">Los de la lista se enteran <em>primero.</em></h2>
-      <div class="li-alta" id="apuntate-abajo" data-lista>
-        <form class="li-form" novalidate>
-          <label class="li-label" for="l-email-2">Deja tu correo y te mando el enlace el día que salga.</label>
-          <div class="li-campo">
-            <input id="l-email-2" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="160" placeholder="Tu correo" aria-describedby="listaNota2 listaEstado2" required>
-            <button class="btn" type="submit">Avísame</button>
-          </div>
-          <p class="li-trampa" aria-hidden="true"><label>No rellenes esto <input name="web" type="text" tabindex="-1" autocomplete="off"></label></p>
-          <p class="li-estado" id="listaEstado2" role="status" aria-live="polite"></p>
-          <p class="li-nota" id="listaNota2"><span class="li-permiso">Te escribo solo por la app: cuándo sale y cómo entrar. Te borras cuando quieras.</span> <a href="privacidad.html#lista">Privacidad</a></p>
-        </form>
-        <div class="li-hecho" tabindex="-1" hidden>
-          <p class="li-hecho-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Hecho.</p>
-          <p class="li-hecho-x">El día que salga MUEVET+ te llega el enlace a <strong class="li-correo"></strong>.</p>
-        </div>
-        <noscript><p class="li-estado">Para apuntarte hace falta JavaScript. También puedes escribirme por Instagram: @muevet.mas.</p></noscript>
-      </div>
-      <p class="li-quien">La hago yo, Víctor Blanco. Graduado en CAFYD y antropometrista ISAK nivel&nbsp;1.</p>
+      <h2 id="h-final" class="d2 li-fin-t">Deja de entrenar <em>a&nbsp;ciegas.</em></h2>
+      <div data-lista-copia="apuntate-abajo"><a class="btn" href="#apuntate">Avísame</a></div>
+      <p class="li-quien">La hago yo, Víctor Blanco, porque entrené mucho tiempo sin saber si avanzaba. Soy graduado en CAFYD y antropometrista ISAK nivel&nbsp;1.</p>
     </div>
   </div>
 </section>
 </div>
 </main>
+
+<!-- El correo, siempre a un toque: sale cuando no hay ningún formulario a la vista -->
+<a class="btn btn-lg li-fija" id="fija" href="#apuntate" tabindex="-1" aria-hidden="true">Avísame cuando salga</a>
 
 <footer class="foot tone-dark">
   <div class="wrap foot-in">
@@ -245,7 +236,7 @@
   <div class="foot-mark" aria-hidden="true">MUEVET<span>+</span></div>
 </footer>
 
-<script src="assets/js/lista.js?v=2026-12-25a" defer></script>
-<script src="assets/js/main.js?v=2026-12-24a" defer></script>
+<script src="assets/js/lista.js?v=2026-12-25c" defer></script>
+<script src="assets/js/main.js?v=2026-12-25c" defer></script>
 </body>
 </html>
