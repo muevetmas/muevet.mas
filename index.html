@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="MUEVET+">
 <meta property="og:title" content="MUEVET+ · Deja de entrenar a ciegas">
 <meta property="og:description" content="Muy pronto en la App Store. Deja tu correo y te mando el enlace el día que salga. Solo 100 plazas de plan Fundador: primer mes gratis y, después, más barato.">
-<meta property="og:image" content="https://muevetmas.com/assets/img/og-lista.jpg?v=2">
+<meta property="og:image" content="https://muevetmas.com/assets/img/og-lista.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="La app MUEVET+ en un móvil: «Deja de entrenar a ciegas.» Muy pronto en la App Store.">
@@ -28,7 +28,7 @@
 <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/main.css?v=2026-11-12a">
-<link rel="stylesheet" href="assets/css/lista.css?v=2026-12-25k">
+<link rel="stylesheet" href="assets/css/lista.css?v=2026-12-25m">
 <!-- ¿Puede ir el móvil en 3D? Se decide antes de pintar, para que nada salte. No va con «reducir movimiento», ahorro de datos,
      conexión muy lenta, el teléfono tumbado o sin WebGL 2: queda la página plana. -->
 <script>
@@ -72,7 +72,7 @@
 <section class="li-hero" id="top" aria-labelledby="h-hero">
   <div class="wrap li-hero-in">
     <div class="li-copy">
-      <p class="li-antes">Entrenas. Pero ¿analizas y&nbsp;mejoras?</p>
+      <p class="li-antes">Entrenas. Pero ¿sabes si estás mejorando día a&nbsp;día?</p>
       <h1 id="h-hero" class="d1 li-title">Deja de entrenar <em>a&nbsp;ciegas.</em></h1>
       <p class="li-sub">Nuestra app, muy pronto en la App&nbsp;Store.</p>
 
@@ -224,6 +224,31 @@
 </div>
 </div>
 
+<!-- ▓▓ LA IA ▓▓ Una conversación de ejemplo con los números de las pantallas de arriba. Hablar con ella está EN CAMINO, y lo dice:
+     el día que la app lo tenga se quitan la marca (.ia-marca) y la segunda frase de .ia-nota. Cada data-usa enciende arriba la parte que usa. ▓▓ -->
+<section class="li-ia tone-day" id="ia" aria-labelledby="h-ia">
+  <div class="wrap">
+    <div class="ia-in">
+      <p class="ia-marca">En camino</p>
+      <h2 class="li-dif-t" id="h-ia">Háblale como a&nbsp;tu <em>entrenador.</em></h2>
+      <p class="ia-sub">Un asistente con IA que conoce todo lo que apuntas. Le pides lo que quieras y lo prepara dentro de la app.</p>
+    </div>
+    <div class="ia-caja">
+      <p class="ia-cab"><b>MUEVET<span class="lime">+</span> IA</b><span>Ejemplo</span></p>
+      <ul class="ia-usa" aria-label="Lo que usa la IA"><li data-parte="entrenamiento">Entrenamiento</li><li data-parte="nutricion">Nutrición</li><li data-parte="habitos">Hábitos</li><li data-parte="progreso">Progreso</li><li data-parte="objetivos">Objetivos</li></ul>
+      <ol class="ia-charla">
+        <li class="ia-tu"><p>Hoy tengo 40 minutos. ¿Qué&nbsp;hago?</p></li>
+        <li class="ia-ella" data-usa="entrenamiento progreso"><p>Llegas a <b>83</b>: puedes apretar. Te preparo una de fuerza con isquios, que llevan <b>4 semanas</b> sin tocarse.</p><p class="ia-hecho"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Entreno listo · 40 min</p></li>
+        <li class="ia-tu"><p>Apunta la sauna. ¿Y&nbsp;la&nbsp;proteína?</p></li>
+        <li class="ia-ella" data-usa="habitos nutricion"><p>Sauna, hecha. Te quedan <b>18 g</b> para tu objetivo de hoy.</p></li>
+        <li class="ia-tu"><p>¿Y mi sentadilla?</p></li>
+        <li class="ia-ella" data-usa="objetivos"><p>Te faltan <b>10 kg</b> para los 130.</p></li>
+      </ol>
+    </div>
+    <p class="ia-nota">El día que salga la app, la IA ya analiza tus entrenos y tu recuperación. Hablar con ella es lo siguiente.</p>
+  </div>
+</section>
+
 <!-- ▓▓ A LA IZQUIERDA, COMO SE HACE CON VARIAS APPS; A LA DERECHA, LO QUE CONSIGUES ▓▓ (sin nombrar a nadie) -->
 <section class="li-dif tone-day" aria-labelledby="h-dif">
   <div class="wrap">
@@ -231,11 +256,12 @@
     <table class="li-tabla">
       <thead><tr><th scope="col">Con varias apps</th><th scope="col">Con MUEVET<span class="lime">+</span></th></tr></thead>
       <tbody>
-        <tr><td>Una para apuntar las series</td><td><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Apuntas y ves lo que levantaste la última vez</span></td></tr>
-        <tr><td>Otra para el sueño</td><td><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Sabes si hoy toca apretar</span></td></tr>
-        <tr><td>Otra para los hábitos</td><td><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Los marcas ahí mismo, de un toque</span></td></tr>
-        <tr><td>Las medidas, en una nota</td><td><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Comparadas con la última vez</span></td></tr>
-        <tr><td>Y juntarlo, te toca a ti</td><td><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Ves si de verdad mejoras</b></span></td></tr>
+        <tr><td>Una para las series</td><td><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Entrenamiento</b><span class="li-que-da">Ves lo que levantaste la última vez</span></span></td></tr>
+        <tr><td>Otra para la comida</td><td><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Nutrición</b><span class="li-que-da">Tu objetivo del día y lo que llevas</span></span></td></tr>
+        <tr><td>Otra para los hábitos</td><td><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Hábitos</b><span class="li-que-da">Los marcas de un toque</span></span></td></tr>
+        <tr><td>Las medidas, en una nota</td><td><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Progreso</b><span class="li-que-da">Comparado con tu última vez</span></span></td></tr>
+        <tr><td>La meta, en la cabeza</td><td><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Objetivos</b><span class="li-que-da">Cuánto te falta, en kilos</span></span></td></tr>
+        <tr><td>Y entenderlo, te toca a&nbsp;ti</td><td><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>IA</b><span class="li-que-da">Lee tus datos y te explica cómo vas</span></span></td></tr>
       </tbody>
     </table>
   </div>
@@ -271,7 +297,7 @@
   <div class="foot-mark" aria-hidden="true">MUEVET<span>+</span></div>
 </footer>
 
-<script src="assets/js/lista.js?v=2026-12-25k" defer></script>
+<script src="assets/js/lista.js?v=2026-12-25m" defer></script>
 <script src="assets/js/main.js?v=2026-12-25h" defer></script>
 </body>
 </html>

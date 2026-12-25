@@ -190,6 +190,30 @@ html:not(.va-3d) .li-cap + .li-cap .li-dicho{ box-shadow:0 -1px 0 var(--line-2) 
 .j-hoy{ --t:1; left:13px; bottom:calc(var(--caja) * var(--tope) * (.25 + var(--t) * .4167) + 8px) }
 
 /* ══ A la izquierda, varias apps; a la derecha, lo que consigues ══ */
+/* ── La IA: una conversación que se escribe al llegar y enciende las partes de la app que usa ── */
+.li-ia{ position:relative; padding:9svh 0 4svh }
+.li-ia .wrap{ display:grid; gap:26px }
+.ia-in{ display:grid; gap:16px; justify-items:start }
+.ia-marca{ padding:7px 13px; border-radius:999px; background:var(--lime); color:var(--ink); font-size:13.5px; line-height:1.1; font-weight:640 }
+.ia-sub{ max-width:38ch; font-size:17px; line-height:1.45; color:var(--fg-dim); text-wrap:pretty }
+.ia-caja{ display:grid; gap:18px; padding:20px 18px 20px; border-radius:32px; background:var(--ink); color:var(--snow); box-shadow:0 40px 70px -46px rgba(11,11,12,.7) }
+.ia-cab{ display:flex; justify-content:space-between; align-items:baseline; font-size:13.5px; color:var(--snow-dim) } .ia-cab b{ font-family:var(--display); font-weight:700; font-size:16.5px; letter-spacing:-.01em; color:var(--snow) }
+.ia-charla{ display:grid; gap:14px; margin:0; padding:0; list-style:none; font-size:16.5px; line-height:1.4 }
+.ia-charla li{ position:relative; max-width:86% }
+.ia-tu{ justify-self:end; padding:10px 16px; border-radius:22px 22px 6px 22px; background:var(--snow); color:var(--ink) }
+.ia-ella{ justify-self:start; display:grid; gap:12px; justify-items:start; color:var(--snow); text-wrap:pretty } .ia-ella b{ font-weight:680; color:var(--lime) }
+.ia-hecho{ display:flex; align-items:center; gap:9px; padding:9px 15px 9px 12px; border-radius:14px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.2); font-size:15.5px; font-weight:560 } .ia-hecho .ico{ width:18px; height:18px; stroke-width:2.8; color:var(--lime) }
+.ia-usa{ display:flex; flex-wrap:wrap; gap:7px; margin:0; padding:0 0 18px; list-style:none; border-bottom:1px solid rgba(255,255,255,.12) }
+.ia-usa li{ padding:7px 12px; border-radius:999px; background:var(--lime); color:var(--ink); font-size:14px; line-height:1.15; font-weight:600 }
+.ia-nota{ max-width:46ch; font-size:14.5px; line-height:1.45; color:var(--fg-dim); text-wrap:pretty }
+/* Todo ocupa su sitio desde el principio: nada empuja a nada mientras se escribe */
+.motion .ia-espera .ia-charla li:not(.ya){ visibility:hidden } .motion .ia-charla li.ya > *{ animation:rise-fade .45s var(--ease-out) both }
+.motion .ia-charla li.ya.ia-tu{ animation:rise-fade .35s var(--ease-out) both } .motion .ia-charla li.ya.ia-tu > *{ animation:none } .motion .ia-charla li.ya .ia-hecho{ animation-delay:.35s }
+.motion .ia-charla li.pensando{ visibility:visible !important } .motion .ia-charla li.pensando > *{ visibility:hidden }
+.motion .ia-charla li.pensando::before{ content:''; position:absolute; left:0; top:9px; width:30px; height:6px; background:radial-gradient(circle 3px, var(--snow-dim) 98%, transparent) 0 0 / 11px 6px; animation:ia-piensa .7s steps(3, jump-none) infinite }
+@keyframes ia-piensa{ from{ clip-path:inset(0 22px 0 0) } to{ clip-path:inset(0 0 0 0) } }
+.motion .ia-usa li{ transition:background-color .35s, color .35s } .motion .ia-espera .ia-usa li:not(.ya){ background:rgba(255,255,255,.1); color:var(--snow-dim) }
+
 .li-dif{ position:relative; padding:7svh 0 9svh }
 .li-dif .wrap{ display:grid; gap:28px }
 .li-dif-t{ font-family:var(--display); font-weight:380; font-size:clamp(42px, 11.6vw, 84px); line-height:1; letter-spacing:-.036em }
@@ -203,6 +227,7 @@ html:not(.va-3d) .li-cap + .li-cap .li-dicho{ box-shadow:0 -1px 0 var(--line-2) 
 .li-tabla td:last-child .ico{ display:inline-block; vertical-align:-4px; width:19px; height:19px; margin-right:9px; stroke-width:2.8; color:var(--lime) }
 .li-tabla td:last-child span{ display:inline }
 .li-tabla td b{ font-weight:660 }
+.li-tabla td:last-child .li-que-da{ display:block; margin-top:4px; font-size:.94em; color:var(--snow-dim) }
 .motion .li-tabla td:last-child > *{ opacity:0; transition:opacity .5s .12s var(--ease-out) }
 .motion .li-tabla td:last-child .ico{ stroke-dasharray:24; stroke-dashoffset:24; transition:opacity .2s, stroke-dashoffset .5s .15s var(--ease-io) }
 .motion .li-tabla tr.se-ve td:last-child > *{ opacity:1; stroke-dashoffset:0 }
@@ -233,6 +258,7 @@ html:not(.va-3d) .li-cap + .li-cap .li-dicho{ box-shadow:0 -1px 0 var(--line-2) 
 @media(min-width:600px) and (max-width:899px){ .li-pre{ font-size:50px } .li-que{ font-size:20px } .li-num b{ font-size:72px } .va-3d .li-escena{ --w:min(100vw, 760px) } .va-3d .li-pre{ inset-block-start:122px } }
 @media(min-width:600px) and (max-width:899px) and (min-height:900px){ .va-3d .li-escena{ --alto:min(54svh, 760px) } }
 @media(max-width:339px){ .li-campo{ flex-direction:column; align-items:stretch; border-radius:28px } .li-campo input{ flex:none } }
+@media(min-width:900px){ .li-ia{ padding:12svh 0 7svh } .li-ia .wrap{ grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr); gap:28px clamp(40px, 6vw, 96px); align-items:start } .ia-in{ gap:22px; padding-top:22px } .ia-caja{ grid-column:2; grid-row:1 / span 2; padding:30px 32px; gap:24px } .ia-charla{ font-size:19px; gap:18px } .ia-sub{ font-size:21px } .ia-cab b{ font-size:19px } .ia-hecho{ font-size:17px } .ia-usa li{ font-size:15.5px; padding:9px 15px } .ia-nota{ font-size:16px } }
 @media(min-width:760px){ .li-tabla th, .li-tabla td{ font-size:19px; padding-block:22px } .li-tabla th:last-child, .li-tabla td:last-child{ padding-inline:30px } .li-tabla th:last-child{ font-size:22px } .li-tabla td:last-child .ico{ width:23px; height:23px; margin-right:12px } .li-dif .wrap{ gap:44px } }
 
 /* Tableta tumbada y ordenador: el texto a la izquierda, el juego y el móvil a la derecha; los apartados, en la barra */

@@ -136,6 +136,23 @@
   if (window.IntersectionObserver) { const ojo = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('se-ve'); ojo.unobserve(e.target); } }), { rootMargin: '0px 0px -14% 0px' }); filas.forEach((f) => ojo.observe(f)); }
   else filas.forEach((f) => f.classList.add('se-ve'));
 
+  /* ── La IA: la conversación se escribe una vez, al llegar ── y enciende arriba las partes que usa. Sin movimiento, está entera. */
+  const charla = $('.ia-caja');
+  if (charla && window.IntersectionObserver && !quieto) {
+    const turnos = $$('.ia-charla li', charla), espera = (ms) => new Promise((si) => setTimeout(si, ms));
+    turnos[0].classList.add('ya'); charla.classList.add('ia-espera');
+    const habla = async () => {
+      for (const t of turnos) {
+        if (t.matches('.ia-ella')) { t.classList.add('pensando'); await espera(620); t.classList.remove('pensando'); }
+        t.classList.add('ya'); (t.dataset.usa || '').split(' ').filter(Boolean).forEach((n) => $(`[data-parte=${n}]`, charla).classList.add('ya'));
+        await espera(t.matches('.ia-ella') ? 950 : 380);
+      }
+      charla.classList.remove('ia-espera');
+    };
+    const ojo = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { ojo.disconnect(); dispatchEvent(new CustomEvent('muevet:zona', { detail: 'La IA' })); habla(); } }, { rootMargin: '0px 0px -30% 0px' });
+    ojo.observe(charla);
+  }
+
   /* ── Los juegos: bajar es jugar ──
      El 3D avisa de por dónde vas en cada apartado (p, de 0 a 1), así todo va al compás del móvil. Cada pieza dice en el HTML entre
      qué dos momentos entra (data-a, data-b → --t) y, si hace algo más, entre cuáles (data-c, data-d → --s). */

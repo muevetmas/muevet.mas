@@ -3,11 +3,12 @@
 La portada busca una cosa: **que dejen el correo**. Víctor (25-dic): cosas que le pasan a todo el mundo, que fluya al
 bajar, un juego distinto en cada apartado, los beneficios a la izquierda y a la derecha, más blanco y menos lima, y el correo muy fácil.
 
-1. **Portada**, en blanco: «Entrenas. Pero ¿analizas y mejoras?», «Deja de entrenar a ciegas.» y el correo, sin bajar.
+1. **Portada**, en blanco: «Entrenas. Pero ¿sabes si estás mejorando día a día?», «Deja de entrenar a ciegas.» y el correo, sin bajar.
 2. **Los seis apartados de la app**, en su orden (Hoy, Entrenar, Hábitos, Análisis, Evolución, Objetivo). Cada uno: una pregunta que se
    hace cualquiera que entrena, un juego que avanza al bajar, un número y una frase. Arriba se ve en cuál estás, y tocar uno lleva a él.
-3. **Varias apps / una**: tabla de dos columnas (`.li-tabla`).
-4. **Otra vez el correo**, en oscuro. Arriba hay un «Avísame» que solo sale cuando no hay ningún correo a la vista.
+3. **La IA** (`#ia`): una conversación de ejemplo que enciende los apartados que usa.
+4. **Varias apps / una**: tabla de dos columnas (`.li-tabla`).
+5. **Otra vez el correo**, en oscuro. Arriba hay un «Avísame» que solo sale cuando no hay ningún correo a la vista.
 
 **No añadir nada más sin que lo pida.** El lima, solo en el botón, los juegos y los detalles.
 
@@ -23,6 +24,7 @@ bajar, un juego distinto en cada apartado, los beneficios a la izquierda y a la 
 - **La web completa** con los servicios (Medir, Entrenar, Correr, App, cuestionario): etiqueta de git
   **`web-completa-2026-12-24`**. Para volver: `git checkout web-completa-2026-12-24 -- .`, borrar los archivos
   de la lista, commit y push a `main`. Hay otra copia en `~/Documents/muevetmas.com completa (24-dic-2026)/`.
+- **La lista sin la IA** (25-dic por la noche: seis apartados y la tabla corta): commit `72b4aae`.
 - **La lista de las cuatro preguntas** (25-dic por la tarde: el móvil iba de hueco en hueco, con el logo detrás): commit `4b499d7`.
 - **La lista sencilla** (25-dic por la tarde: portada oscura y tres frases): commit `957f84d`.
 - **La lista con la prueba** (25-dic por la tarde: cinco toques y tu número, botón fijo, atajos): commit `8dea231`.
@@ -69,6 +71,10 @@ estar en la app el día que salga.** Sin precios. Los números de la página son
   tocar (Análisis) · recuperación de 61 a 77 (Evolución) · sentadilla 120, meta 130 (Objetivo). Si se cambia una pantalla, se cambia el número.
 - La app cuenta, no explica causas: «6 frente a 4», nunca «duermes mejor por no mirar el móvil».
 - La comparación no nombra ninguna app: habla de llevarlo repartido en varias.
+- **La IA** (`#ia`, Víctor, 25-dic): conversación de ejemplo con los números de esas mismas pantallas (83, 4 semanas, 10 kg) y 18 g de
+  proteína. Hablar con ella todavía no está en la app: por eso lleva «En camino», «Ejemplo» y la nota de abajo. Cuando esté, se quitan
+  la marca y la segunda frase de la nota. Lo que sí hace ya es analizar entrenos y recuperación.
+- **Nutrición**: en la app la persona pone su objetivo y apunta lo que lleva. La página no dice que la app haga dietas.
 - **El plan Fundador** (Víctor, 25-dic): el primer mes gratis y, después, más barato que el precio normal. Está en el texto que la
   persona acepta, así que **la app tiene que darlo el día que salga**. Aquí no se dice ningún precio.
 
