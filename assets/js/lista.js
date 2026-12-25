@@ -3,14 +3,14 @@
    · El correo: un campo. Está escrito UNA vez en el HTML (#apuntate); el del final es una copia que se hace aquí
      ([data-lista-copia]), así el texto que se acepta es el mismo en los dos. Lo guarda lista.muevetmas.com
      (repo muevet-gestion, src/lista.js) y no manda nada.
-   · El mes gratis, para las 500 primeras: cuántas van es el número de verdad (lista.muevetmas.com/cuantos) y al llenarse se quita solo.
+   · El plan Fundador (primer mes gratis y, después, más barato), para las 100 primeras: cuántas van es el número de verdad (lista.muevetmas.com/cuantos) y al llenarse se quita solo.
    · De dónde viene cada uno: ?de=reel-como, ?de=historia… y, sin marca, si llega desde Instagram o TikTok.
    Y llama al móvil en 3D (movil3d.js) cuando la página ya se ve.
    ════════════════════════════════════════════════════════════════ */
 (() => {
   'use strict';
-  const PERMISO_VERSION = 'lista-2026-12-25e';   // cámbiala si cambias la frase de .li-permiso o la de .li-label
-  const MOVIL_3D = './movil3d.js?v=2026-12-25g';
+  const PERMISO_VERSION = 'lista-2026-12-25k';   // cámbiala si cambias la frase de .li-permiso o la de .li-label
+  const MOVIL_3D = './movil3d.js?v=2026-12-25k';
 
   const d = document, raiz = d.documentElement, $ = (s, c = d) => c.querySelector(s), $$ = (s, c = d) => [...c.querySelectorAll(s)];
   const qs = new URLSearchParams(location.search), navegador = navigator.userAgent || '';
@@ -66,7 +66,7 @@
 
   /* ── El correo ── */
   const altas = $$('[data-lista]').map((caja) => ({ caja, form: $('form', caja), hecho: $('.li-hecho', caja) }));
-  let empezado = false, hayMes = true;
+  let empezado = false, hayPlaza = true;
   for (const { caja, form, hecho } of altas) {
     const campo = form.elements.email, boton = $('.btn', form), estado = $('.li-estado', form), duda = $('.li-duda', form);
     const decir = (t) => { estado.textContent = t; form.classList.toggle('is-error', !!t); };
@@ -81,7 +81,7 @@
     async function guarda(email) {
       decir('');
       boton.disabled = true; boton.textContent = 'Un momento…';
-      const r = await manda('/apuntar', { email, de, web: form.elements.web.value, texto: textoVisto(caja), version: PERMISO_VERSION + (hayMes ? '-mes' : '') });
+      const r = await manda('/apuntar', { email, de, web: form.elements.web.value, texto: textoVisto(caja), version: PERMISO_VERSION + (hayPlaza ? '-fundador' : '') });
       boton.disabled = false; boton.textContent = 'Avísame';
       if (!r.ok) { decir(QUE_PASO[r.error] || `No se ha podido guardar (${r.error}). Vuelve a probar.`); evento('Error al enviar'); return; }
       raiz.classList.add('ya-apuntado');
@@ -101,30 +101,34 @@
     });
   }
 
-  /* ── Las 500 plazas ── Lo que se enseña es lo que hay: cuántas van, de lista.muevetmas.com/cuantos, y al llenarse se quita la
-     oferta de toda la página. Solo en local, ?ejemplo=200 (o 500) enseña cómo se verá ese día. */
-  const PLAZAS = 500, ejemplo = local && Number(qs.get('ejemplo'));
+  /* ── Las 100 plazas de plan Fundador ── Lo que se enseña es lo que hay: cuántas quedan de verdad, de lista.muevetmas.com/cuantos (a partir de 50 dentro), y al llenarse se quita la
+     oferta de toda la página. Solo en local, ?ejemplo=50 (o 100) enseña cómo se verá ese día. */
+  const PLAZAS = 100, ejemplo = local && Number(qs.get('ejemplo'));
   const plazas = ({ n, lleno }) => {
-    if (lleno) { hayMes = false; $$('[data-mes]').forEach((x) => { x.hidden = true; }); $$('[data-sin-mes]').forEach((x) => { x.hidden = false; }); return; }
+    if (lleno) { hayPlaza = false; $$('[data-fundador]').forEach((x) => { x.hidden = true; }); $$('[data-sin-plaza]').forEach((x) => { x.hidden = false; }); return; }
     if (!(n > 0)) return;
-    $$('.li-ya').forEach((x) => { x.textContent = `Ya van más de ${n}.`; x.hidden = false; });
+    $$('.li-ya').forEach((x) => { x.textContent = `Quedan menos de ${PLAZAS - n}.`; x.hidden = false; });
   };
   if (ejemplo) plazas({ n: ejemplo, lleno: ejemplo >= PLAZAS });
   else fetch(API + '/cuantos', { credentials: 'omit' }).then((x) => (x.ok ? x.json() : {})).then(plazas).catch(() => { /* sin número no se enseña nada */ });
 
-  /* ── «Avísame» arriba: solo cuando no hay ningún correo a la vista ── lleva al de la portada y pone el cursor */
-  const ir = $('[data-ir]');
+  /* Al principio, y al correo con el cursor puesto. En la escena los enlaces de siempre (#top, #apuntate) no llevan a ningún sitio: está pegada */
+  const arriba = () => scrollTo({ top: 0, behavior: 'instant' });
+  const alCorreo = () => {
+    arriba(); const h = $('.li-hero'); h.style.visibility = 'visible'; h.__k = '';   // la escena la tenía oculta: a un campo oculto no se le puede poner el cursor, y el iPhone solo saca el teclado dentro del toque
+    altas[0].form.elements.email.focus({ preventScroll: true });
+  };
+  $$('a[href="#top"], .skip').forEach((a) => a.addEventListener('click', (e) => { if (!raiz.classList.contains('va-3d')) return; e.preventDefault(); a.matches('.skip') ? alCorreo() : arriba(); }));
+
+  /* ── «Avísame» arriba: solo cuando no hay ningún correo a la vista ── lleva al de la portada y pone el cursor.
+     En la escena, la portada está siempre «en pantalla» aunque no se vea: ahí lo dice el 3D (portadaSeVe). */
+  const ir = $('[data-ir]'), vistos = new Set();
+  const pintaIr = () => { const si = !vistos.size && !raiz.classList.contains('ya-apuntado'); if (!ir) return; ir.classList.toggle('se-ve', si); ir.tabIndex = si ? 0 : -1; ir.setAttribute('aria-hidden', String(!si)); };
+  let porEscena = false; const portadaSeVe = (si) => { porEscena = true; si ? vistos.add(altas[0].caja) : vistos.delete(altas[0].caja); pintaIr(); };
   if (ir && window.IntersectionObserver) {
-    const vistos = new Set();
-    const pinta = () => { const si = !vistos.size && !raiz.classList.contains('ya-apuntado'); ir.classList.toggle('se-ve', si); ir.tabIndex = si ? 0 : -1; ir.setAttribute('aria-hidden', String(!si)); };
-    const ojo = new IntersectionObserver((es) => { for (const e of es) e.isIntersecting ? vistos.add(e.target) : vistos.delete(e.target); pinta(); });
+    const ojo = new IntersectionObserver((es) => { for (const e of es) { if (porEscena && e.target === altas[0].caja) continue; e.isIntersecting ? vistos.add(e.target) : vistos.delete(e.target); } pintaIr(); });
     altas.forEach((a) => { vistos.add(a.caja); ojo.observe(a.caja); });
-    ir.addEventListener('click', (e) => {
-      e.preventDefault();
-      const { caja, form } = altas[0];   // siempre al de la portada: arriba del todo hay sitio para subirlo por encima del teclado
-      form.elements.email.focus({ preventScroll: true });
-      caja.scrollIntoView({ block: 'start', behavior: 'instant' });
-    });
+    ir.addEventListener('click', (e) => { e.preventDefault(); alCorreo(); });
   }
 
   /* ── La comparación: cada fila se enciende al llegar ── */
@@ -132,39 +136,65 @@
   if (window.IntersectionObserver) { const ojo = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('se-ve'); ojo.unobserve(e.target); } }), { rootMargin: '0px 0px -14% 0px' }); filas.forEach((f) => ojo.observe(f)); }
   else filas.forEach((f) => f.classList.add('se-ve'));
 
-  /* ── Los cuatro juegos: bajar es jugar ──
+  /* ── Los juegos: bajar es jugar ──
      El 3D avisa de por dónde vas en cada apartado (p, de 0 a 1), así todo va al compás del móvil. Cada pieza dice en el HTML entre
-     qué dos momentos entra (data-a, data-b → --t) y, si se va, entre cuáles (data-c, data-d → --s). */
+     qué dos momentos entra (data-a, data-b → --t) y, si hace algo más, entre cuáles (data-c, data-d → --s). */
+  const noches = $('.j-noches');
+  if (noches) {   // 20 noches: 12 sin pantallas (un 6 de media) y 8 con ellas (un 4), mezcladas; x0, su sitio en el calendario; x1, en su montón
+    const SIN = [6, 7, 5, 6, 6, 7, 6, 5, 6, 7, 5, 6], CON = [4, 3, 5, 4, 4, 5, 3, 4]; let a = 0, b = 0;
+    [...'sscsscscsscscsscscsc'].forEach((q, i) => {
+      const sin = q === 's', j = sin ? a++ : b++, m = sin ? 12 : 8, el = d.createElement('i');
+      el.className = 'j-noche' + (sin ? ' es-sin' : ''); el.style.cssText = `--n:${i};--h:${(sin ? SIN : CON)[j]};--x0:${((i + .5) / 20 - .5) * .94};--x1:${(sin ? .35 : -.35) + (j - (m - 1) / 2) * (sin ? .0215 : .0285)}`;
+      noches.prepend(el);
+    });
+  }
   const corta = (x) => Math.min(1, Math.max(0, x)), frena = (x) => 1 - Math.pow(1 - x, 3), parejo = (x) => x * x * (3 - 2 * x);
   const tramo = (p, a, b, f = frena) => f(corta((p - a) / (b - a)));
   const coma = (x) => String(x).replace('.', ',');
+  const sube = (p) => Math.round(5 * tramo(p, .06, .84, parejo)) * 2.5;   // de 107,5 a 120, de 2,5 en 2,5
   const CUENTAS = {
-    barra: (p) => 20 + 40 * (p > .22) + 40 * (p > .44) + 20 * (p > .66),   // cambia cuando los discos llegan, como al cargar de verdad
-    anillo: (p) => Math.round(83 * tramo(p, .36, .78, parejo)),
-    cuerpo: (p) => 2 + Math.round(2 * tramo(p, .3, .5, parejo)),
-    linea: (p) => '+' + coma(Math.round(5 * tramo(p, .04, .72, parejo)) * 2.5),
+    barra: (p) => 20 + 40 * (p > .24) + 40 * (p > .5) + 20 * (p > .76),   // cambia cuando los discos llegan, como al cargar de verdad
+    anillo: (p) => Math.round(83 * tramo(p, .42, .92, parejo)),
+    cuerpo: (p) => 2 + Math.round(2 * tramo(p, .35, .6, parejo)),
+    linea: (p) => '+' + (p > .78 ? 16 : p > .56 ? 7 : p > .44 ? 4 : p > .32 ? 3 : 0),   // lo que marca cada evaluación: 61, 64, 65, 68 y 77
+    nivel: (p) => coma(107.5 + sube(p)),
+    meta: (p) => coma(22.5 - sube(p)),
   };
   /* El cuerpo de la app, girado fotograma a fotograma: 28 de media vuelta y 8 en que se enciende lo que falta */
   const CUERPO = { giro: 28, foco: 8, fotos: null, ultimo: -1 };
   const pintaCuerpo = (lienzo, p) => {
     if (!CUERPO.fotos) CUERPO.fotos = Array.from({ length: CUERPO.giro + CUERPO.foco }, (_, i) => { const f = new Image(); f.decoding = 'async'; f.onload = () => { CUERPO.ultimo = -1; }; f.src = `assets/img/lista/cuerpo/${String(i).padStart(2, '0')}.webp`; return f; });
-    let n = Math.round(tramo(p, .02, .5, parejo) * (CUERPO.giro - 1)); if (p > .5) n = CUERPO.giro - 1 + Math.round(corta((p - .5) / .14) * CUERPO.foco);
+    let n = Math.round(tramo(p, .02, .66, parejo) * (CUERPO.giro - 1)); if (p > .66) n = CUERPO.giro - 1 + Math.round(corta((p - .66) / .16) * CUERPO.foco);
     if (n === CUERPO.ultimo) return;
     let f = CUERPO.fotos[n]; if (!f.complete || !f.naturalWidth) f = CUERPO.fotos.slice(0, n + 1).reverse().find((x) => x.complete && x.naturalWidth);   // la última que haya llegado
     if (!f) return;
     CUERPO.ultimo = n; const c = lienzo.getContext('2d'); c.clearRect(0, 0, lienzo.width, lienzo.height); c.drawImage(f, 0, 0, lienzo.width, lienzo.height);
   };
   const juegos = {};
-  $$('.li-cap').forEach((s) => { juegos[s.dataset.escena] = { p: -1, piezas: $$('[data-a]', s).map((el) => ({ el, a: +el.dataset.a, b: +el.dataset.b, c: el.dataset.c && +el.dataset.c, d: el.dataset.d && +el.dataset.d })), numero: $('[data-cuenta]', s), cuerpo: $('.j-cuerpo', s) }; });
+  $$('.li-cap').forEach((s) => { juegos[s.dataset.escena] = { p: -1, piezas: $$('[data-a]', s).map((el) => ({ el, a: +el.dataset.a, b: +el.dataset.b, c: +el.dataset.c, d: +el.dataset.d, f: el.matches('.j-lleno, .j-linea, .j-nivel, .j-hoy, .j-noches') ? parejo : frena, fijo: el.matches('.j-nivel, .j-hoy'), ficha: el.matches('.j-ficha') })), numeros: $$('[data-cuenta]', s), cuerpo: $('.j-cuerpo', s) }; });
+  const cuenta = (el, p) => { const v = String(CUENTAS[el.dataset.cuenta](p)); if (v !== el.textContent) el.textContent = v; };
   const paso = (n, p) => {
     const j = juegos[n]; if (!j) return;
     if (j.cuerpo) pintaCuerpo(j.cuerpo, p);
-    if (Math.abs(j.p - p) < .0004) return;
+    if (j.p === p) return;
     j.p = p;
-    for (const x of j.piezas) { const suave = x.el.matches('.j-lleno, .es-traza, .j-cuerpo') ? parejo : frena; x.el.style.setProperty('--t', tramo(p, x.a, x.b, suave).toFixed(4)); if (x.d) x.el.style.setProperty('--s', tramo(p, x.c, x.d, parejo).toFixed(4)); }
-    if (j.numero) { const v = String(CUENTAS[j.numero.dataset.cuenta](p)); if (v !== j.numero.textContent) j.numero.textContent = v; }
+    for (const x of j.piezas) {
+      const t = tramo(p, x.a, x.b, x.f), s = x.d ? tramo(p, x.c, x.d, parejo) : 0;
+      x.el.style.setProperty('--t', t.toFixed(4)); if (x.d) x.el.style.setProperty('--s', s.toFixed(4));
+      /* Lo que no se ve, oculto de verdad: Safari no repinta un texto cuando su opacidad llega a 0 y al subir lo dejaba a medio borrar */
+      const v = !x.fijo && (t < .002 || (x.ficha && s > .998)) ? 'hidden' : ''; if (x.v !== v) x.el.style.visibility = x.v = v;
+    }
+    j.numeros.forEach((el) => cuenta(el, p));
   };
-  const sueltaJuegos = () => { for (const n in juegos) { const j = juegos[n]; j.piezas.forEach((x) => { x.el.style.removeProperty('--t'); x.el.style.removeProperty('--s'); }); if (j.numero) j.numero.textContent = CUENTAS[j.numero.dataset.cuenta](1); } $$('.li-dicho').forEach((x) => { x.style.opacity = x.style.visibility = ''; }); };
+  const sueltaJuegos = () => { for (const n in juegos) { const j = juegos[n]; j.piezas.forEach((x) => { x.el.style.removeProperty('--t'); x.el.style.removeProperty('--s'); x.el.style.visibility = x.v = ''; }); j.numeros.forEach((el) => cuenta(el, 1)); } $$('.li-dicho, .li-juego, .li-hero').forEach((x) => { x.style.opacity = x.style.visibility = x.style.transform = ''; }); };
+
+  /* ── Los apartados de arriba ── se enciende el que se ve; tocar uno lleva a él */
+  const partes = $$('.li-partes a'); let escena3d = null;
+  const NOMBRES = { hoy: 'El anillo', entrenar: 'La barra', habitos: 'Las noches', analisis: 'El cuerpo', evolucion: 'La línea', objetivo: 'La meta' };
+  const zona = (n) => { partes.forEach((a) => a.setAttribute('aria-current', String(a.hash === '#' + n))); if (NOMBRES[n]) dispatchEvent(new CustomEvent('muevet:zona', { detail: NOMBRES[n] })); };
+  partes.forEach((a) => a.addEventListener('click', (e) => { if (escena3d) { e.preventDefault(); escena3d.ve(a.hash.slice(1)); } }));
+  const viaje = d.getElementById('viaje'), barra = d.getElementById('nav'), sinPartes = () => barra.classList.toggle('sin-partes', viaje.getBoundingClientRect().bottom < innerHeight * .92);
+  addEventListener('scroll', sinPartes, { passive: true }); sinPartes();
 
   /* ── El móvil en 3D: después de pintar la página, nunca antes ──
      El vídeo del móvil plano se aparta para no bajar dos veces lo mismo; si el 3D no puede ir, vuelve. */
@@ -173,10 +203,15 @@
   if (cinta) cinta.remove();
   const plano = (e) => {
     if (e) console.info('Móvil en 3D: no puede ir aquí; se queda el plano.', e.message || e);
+    if (escena3d) escena3d.para(); escena3d = null; porEscena = false;
     raiz.classList.remove('va-3d', 'lista-3d'); sueltaJuegos();
     if (cinta && !cinta.isConnected) { marco.insertBefore(cinta, marco.querySelector('.clip-play')); cinta.addEventListener('playing', () => marco.classList.add('is-ready'), { once: true }); cinta.src = cinta.dataset.src; cinta.play().catch(() => {}); }
   };
-  const carga = () => import(MOVIL_3D).then((m) => m.arranca({ viaje: d.getElementById('viaje'), escenario: d.getElementById('escenario'), lienzo: d.getElementById('lienzo'), paso, falla: plano })).catch(plano);
+  const carga = () => import(MOVIL_3D).then((m) => { if (raiz.classList.contains('va-3d')) escena3d = m.arranca({ viaje, escena: d.getElementById('escena'), lienzo: d.getElementById('lienzo'), paso, zona, portada: portadaSeVe, falla: plano }); }).catch(plano);
   const luego = () => (window.requestIdleCallback ? requestIdleCallback(carga, { timeout: 1200 }) : setTimeout(carga, 200));
+  /* Al tumbar el teléfono no cabe la escena: la página plana (con el teclado abierto no cuenta, que también achata la pantalla) */
+  const tumbado = matchMedia('(orientation: landscape) and (max-height: 479px)');
+  const mira = () => { if (tumbado.matches && raiz.classList.contains('va-3d') && !(d.activeElement && d.activeElement.matches('input'))) plano(); };
+  tumbado.addEventListener('change', mira);
   if (d.readyState === 'complete') luego(); else addEventListener('load', luego, { once: true });
 })();

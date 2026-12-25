@@ -648,11 +648,12 @@
     try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { zona = ''; }
 
     /* Qué secciones ve, en orden: cuentan al cruzar el centro de la pantalla */
-    const zonas = [['#top', 'Portada'], ['[data-escena="entrenar"]', 'La barra'], ['[data-escena="hoy"]', 'El anillo'], ['[data-escena="analisis"]', 'El cuerpo'], ['[data-escena="objetivo"]', 'La línea'], ['.li-dif', 'La comparación'], ['.li-final', 'Final'], ['.dawn', 'Manifiesto'], ['.compare', 'Comparador'], ['#medir', 'Medir'],
+    const zonas = [['#top', 'Portada'], ['.li-dif', 'La comparación'], ['.li-final', 'Final'], ['.dawn', 'Manifiesto'], ['.compare', 'Comparador'], ['#medir', 'Medir'],
       ['#entrena', 'Entrenar'], ['#corre', 'Correr'], ['#app', 'App'], ['#instagram', 'Instagram'],
       ['#applyForm', 'Cuestionario'], ['.faq-wrap', 'FAQ'], ['.foot', 'Pie'], ['.doc', 'Página legal']];
     const vistas = [];
     const ve = (nombre) => { if (!vistas.includes(nombre)) vistas.push(nombre); };
+    addEventListener('muevet:zona', (e) => ve(e.detail));   // los apartados de la escena los dice lista.js
     if ('IntersectionObserver' in window) {
       const banda = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) ve(e.target.dataset.zona); }),
         { rootMargin: '-45% 0px -45% 0px' });

@@ -5,7 +5,7 @@
 <script>if(location.protocol==="http:"&&/(^|\.)muevetmas\.com$/.test(location.hostname))location.replace("https:"+location.href.slice(5));</script><!-- sin https el correo no se puede guardar -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>MUEVET+ · Deja de entrenar a ciegas</title>
-<meta name="description" content="La app que te dice cómo llegas hoy, guarda lo que levantas y te enseña si de verdad avanzas. Deja tu correo y te mando el enlace el día que salga. El primer mes, gratis para las 500 primeras personas.">
+<meta name="description" content="La app que te dice cómo llegas hoy, guarda lo que levantas y te enseña si de verdad avanzas. Deja tu correo y te mando el enlace el día que salga. Solo 100 plazas de plan Fundador: primer mes gratis y, después, más barato.">
 <meta name="theme-color" content="#FBFBF9">
 <meta name="muevet-visitas" content="https://script.google.com/macros/s/AKfycbyUQ78zyX-KNG678skX3aMVp2oLNX0NDqJ-VB16aCrIBTIgBAlUr40CfPWfdNPXLl1znw/exec">
 
@@ -14,11 +14,11 @@
 <meta property="og:url" content="https://muevetmas.com/">
 <meta property="og:site_name" content="MUEVET+">
 <meta property="og:title" content="MUEVET+ · Deja de entrenar a ciegas">
-<meta property="og:description" content="Muy pronto en la App Store. Deja tu correo y te mando el enlace el día que salga. El primer mes, gratis para las 500 primeras personas.">
-<meta property="og:image" content="https://muevetmas.com/assets/img/og-lista.jpg">
+<meta property="og:description" content="Muy pronto en la App Store. Deja tu correo y te mando el enlace el día que salga. Solo 100 plazas de plan Fundador: primer mes gratis y, después, más barato.">
+<meta property="og:image" content="https://muevetmas.com/assets/img/og-lista.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="La app MUEVET+ en un móvil: «Entrenas. ¿Y mejoras?» Muy pronto en la App Store.">
+<meta property="og:image:alt" content="La app MUEVET+ en un móvil: «Deja de entrenar a ciegas.» Muy pronto en la App Store.">
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
 
@@ -28,13 +28,13 @@
 <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/main.css?v=2026-11-12a">
-<link rel="stylesheet" href="assets/css/lista.css?v=2026-12-25f">
+<link rel="stylesheet" href="assets/css/lista.css?v=2026-12-25k">
 <!-- ¿Puede ir el móvil en 3D? Se decide antes de pintar, para que nada salte. No va con «reducir movimiento», ahorro de datos,
-     conexión muy lenta o sin WebGL 2: queda el móvil plano. -->
+     conexión muy lenta, el teléfono tumbado o sin WebGL 2: queda la página plana. -->
 <script>
 (function(){ try{
   var r=document.documentElement, c=navigator.connection||{};
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches && !c.saveData && !/2g/.test(c.effectiveType||'') && window.WebGL2RenderingContext && window.IntersectionObserver && window.ResizeObserver) r.classList.add('va-3d');
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches && !matchMedia('(orientation: landscape) and (max-height: 479px)').matches && CSS.supports('height','1svh') && !c.saveData && !/2g/.test(c.effectiveType||'') && window.WebGL2RenderingContext && window.IntersectionObserver && window.ResizeObserver) r.classList.add('va-3d');
 }catch(e){} })();
 </script>
 </head>
@@ -57,27 +57,27 @@
     </a>
     <a class="btn btn-sm btn-ink li-ir" href="#apuntate" data-ir tabindex="-1" aria-hidden="true">Avísame</a>
   </div>
+  <!-- Los apartados de la app: el que estás viendo se enciende, y tocar uno te lleva a él -->
+  <nav class="li-partes" aria-label="Apartados de la app"><a href="#hoy">Hoy</a><a href="#entrenar">Entrenar</a><a href="#habitos">Hábitos</a><a href="#analisis">Análisis</a><a href="#evolucion">Evolución</a><a href="#objetivo">Objetivo</a></nav>
 </header>
 
 <main id="main">
-<div class="li-viaje" id="viaje">
-<!-- El móvil en 3D: un solo lienzo pegado a la pantalla; cada [data-escena] le guarda un hueco y dice qué pantalla enseña.
-     Las posturas están en assets/js/fuente/movil3d.js (POSES). -->
-<div class="li-escenario" id="escenario" aria-hidden="true"><canvas class="li-lienzo" id="lienzo"></canvas></div>
+<!-- ═══ LA ESCENA ═══ Una sola pantalla pegada (.li-escena) dentro de un tramo largo (.li-viaje). Bajar no mueve nada de sitio: todo
+     aparece, juega y se va en su sitio según por dónde vas (assets/js/fuente/movil3d.js). Subir es lo mismo al revés. -->
+<div class="li-viaje tone-day" id="viaje">
+<div class="li-escena" id="escena">
+<canvas class="li-lienzo" id="lienzo" aria-hidden="true"></canvas>
 
-<!-- ═══ EL CORREO, lo primero ═══ -->
-<section class="li-hero tone-day" id="top" data-escena="portada" aria-labelledby="h-hero">
+<!-- El correo, lo primero -->
+<section class="li-hero" id="top" aria-labelledby="h-hero">
   <div class="wrap li-hero-in">
     <div class="li-copy">
-      <h1 id="h-hero" class="d1 li-title">Entrenas. <em>¿Y&nbsp;mejoras?</em></h1>
-      <p class="li-sub">La app que te dice cómo llegas hoy, qué estás descuidando y si de verdad avanzas. <strong>Muy pronto en la App&nbsp;Store.</strong></p>
+      <p class="li-antes">Entrenas. Pero ¿analizas y&nbsp;mejoras?</p>
+      <h1 id="h-hero" class="d1 li-title">Deja de entrenar <em>a&nbsp;ciegas.</em></h1>
+      <p class="li-sub">Nuestra app, muy pronto en la App&nbsp;Store.</p>
 
       <div class="li-alta" id="apuntate" data-lista>
         <form class="li-form" novalidate>
-          <label class="li-label" for="l-email">
-            <b>Descárgala de los primeros<span data-mes>, con tu primer mes gratis</span>.</b>
-            <small data-mes>Con el análisis, el progreso y la IA. Solo para las 500&nbsp;primeras personas.</small>
-          </label>
           <div class="li-campo">
             <input id="l-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="160" enterkeyhint="send" placeholder="Tu correo" aria-describedby="listaNota listaEstado" required>
             <button class="btn" type="submit">Avísame</button>
@@ -85,12 +85,12 @@
           <div class="li-duda" hidden><p>¿Querías decir <strong class="li-duda-c"></strong>?</p><div><button class="li-ficha es-si" type="button" data-duda="si">Sí, ese</button><button class="li-ficha" type="button" data-duda="no">No, está bien</button></div></div>
           <p class="li-trampa" aria-hidden="true"><label>No rellenes esto <input name="web" type="text" tabindex="-1" autocomplete="off"></label></p>
           <p class="li-estado" id="listaEstado" role="status" aria-live="polite"></p>
-          <p class="li-ya" data-mes hidden></p>
+          <label class="li-label" for="l-email"><b data-fundador>Solo 100 plazas de plan Fundador.</b> <span class="li-plan" data-fundador>Primer mes gratis y, después, más barato.</span> <b data-sin-plaza hidden>Te aviso el día que salga.</b> <span class="li-ya" data-fundador hidden></span></label>
           <p class="li-nota" id="listaNota"><span class="li-permiso">Te escribo solo por la app: cuándo sale y cómo entrar. Te borras cuando quieras.</span> <a href="privacidad.html#lista">Privacidad</a></p>
         </form>
         <div class="li-hecho" tabindex="-1" hidden>
           <p class="li-hecho-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Estás dentro.</p>
-          <p class="li-hecho-x">El día que salga MUEVET+ te llega el enlace a <strong class="li-correo"></strong><span data-mes>, con tu primer mes gratis</span>.</p>
+          <p class="li-hecho-x">El día que salga MUEVET+ te llega el enlace a <strong class="li-correo"></strong><span data-fundador>, con tu plan Fundador: primer mes gratis y, después, más barato</span>.</p>
         </div>
         <noscript><p class="li-estado">Para apuntarte hace falta JavaScript. También puedes escribirme por Instagram: @muevet.mas.</p></noscript>
       </div>
@@ -101,9 +101,9 @@
       <div class="phone">
         <div class="clip-frame phone-screen">
           <picture class="clip-poster">
-            <img src="assets/img/lista/hoy.jpg?v=2" width="624" height="1350" decoding="async" alt="La app MUEVET+: readiness 83, «Hoy puedes apretar», y los hábitos del día.">
+            <img src="assets/img/lista/hoy.jpg?v=3" width="624" height="1350" decoding="async" alt="La app MUEVET+: readiness 83, «Hoy puedes apretar», y los hábitos del día.">
           </picture>
-          <video class="clip-video" width="624" height="1350" muted loop playsinline preload="none" data-src="assets/img/lista/hoy.mp4?v=2" aria-label="La app MUEVET+ en uso: cómo llegas hoy y los hábitos del día."></video>
+          <video class="clip-video" width="624" height="1350" muted loop playsinline preload="none" data-src="assets/img/lista/hoy.mp4?v=3" aria-label="La app MUEVET+ en uso: cómo llegas hoy y los hábitos del día."></video>
           <button class="clip-play" type="button" hidden><svg class="ico"><use href="#i-play"/></svg>Ver · 6 s</button>
         </div>
       </div>
@@ -111,81 +111,121 @@
   </div>
 </section>
 
-<!-- ▓▓ CUATRO PREGUNTAS QUE SE HACE TODO EL MUNDO ▓▓
-     Cada una se queda pegada mientras bajas, y bajar es jugar: cargas la barra, llenas el anillo, giras el cuerpo, subes la línea.
-     .li-juego va por DETRÁS del móvil y .li-dicho por delante. data-a / data-b: entre qué dos momentos del apartado (0…1) entra
-     cada pieza; lista.js le pone --t de 0 a 1. Los números son los mismos que se ven en la pantalla del móvil. ▓▓ -->
-<div class="li-caps tone-day">
-<section class="li-cap" data-escena="entrenar" aria-labelledby="h-barra">
-  <div class="li-juego" aria-hidden="true"><div class="wrap"><div class="li-hueco">
+<!-- ▓▓ LOS SEIS APARTADOS, CADA UNO CON SU PREGUNTA ▓▓
+     .li-juego va por DETRÁS del móvil y .li-dicho por delante. data-a / data-b: entre qué dos momentos del apartado (0…1) entra cada
+     pieza (--t); data-c / data-d: entre cuáles hace lo segundo (--s). Los números son los mismos que se ven en la pantalla del móvil. ▓▓ -->
+<div class="li-sitio" aria-hidden="true"></div>
+
+<section class="li-cap" id="hoy" data-escena="hoy" aria-labelledby="h-hoy">
+  <div class="li-juego" aria-hidden="true"><div class="li-hueco">
+    <svg class="j-anillo" viewBox="0 0 400 400"><circle class="j-pista" cx="200" cy="200" r="186"/><circle class="j-lleno" cx="200" cy="200" r="186" pathLength="100" data-a=".42" data-b=".92"/></svg>
+  </div></div>
+  <div class="li-dicho">
+    <p class="li-parte">Hoy</p>
+    <h2 class="li-pre" id="h-hoy">¿Hoy aprieto o&nbsp;aflojo?</h2>
+    <div class="li-encima" aria-hidden="true">
+      <span class="j-ficha" style="--x:-1;--y:-.62" data-a="0" data-b=".12" data-c=".42" data-d=".56">Sueño <b>6,5 h</b></span>
+      <span class="j-ficha" style="--x:1;--y:-.3" data-a=".08" data-b=".2" data-c=".46" data-d=".6">Fatiga <b>2 de 7</b></span>
+      <span class="j-ficha" style="--x:-1;--y:.08" data-a=".16" data-b=".28" data-c=".5" data-d=".64">Dolor <b>2 de 7</b></span>
+      <span class="j-ficha" style="--x:1;--y:.4" data-a=".24" data-b=".36" data-c=".54" data-d=".68">Ánimo <b>6 de 7</b></span>
+    </div>
+    <div class="li-res">
+      <p class="li-num" data-a=".4" data-b=".5"><span class="sr">83.</span><span aria-hidden="true"><b data-cuenta="anillo">83</b></span></p>
+      <p class="li-que" data-a=".7" data-b=".9"><strong>Hoy puedes apretar.</strong> <i>Contestas por la mañana y lo sabes.</i></p>
+    </div>
+    <img class="li-foto" src="assets/img/lista/hoy.jpg?v=3" width="624" height="1350" loading="lazy" decoding="async" alt="">
+  </div>
+</section>
+
+<section class="li-cap" id="entrenar" data-escena="entrenar" aria-labelledby="h-entrenar">
+  <div class="li-juego" aria-hidden="true"><div class="li-hueco">
     <div class="j-barra">
       <i class="j-eje" data-a="0" data-b=".12"></i>
-      <i class="j-disco es-izq" style="--k:0" data-a=".12" data-b=".3"></i><i class="j-disco es-der" style="--k:0" data-a=".12" data-b=".3"></i>
-      <i class="j-disco es-izq" style="--k:1" data-a=".34" data-b=".52"></i><i class="j-disco es-der" style="--k:1" data-a=".34" data-b=".52"></i>
-      <i class="j-disco es-diez es-izq" style="--k:2" data-a=".56" data-b=".74"></i><i class="j-disco es-diez es-der" style="--k:2" data-a=".56" data-b=".74"></i>
-    </div>
-  </div></div></div>
-  <div class="li-dicho"><div class="wrap">
-    <h2 class="li-pre" id="h-barra">¿Cuánto levanté la&nbsp;última&nbsp;vez?</h2>
-    <div class="li-res">
-      <p class="li-num"><span class="sr">120 kg × 5</span><span aria-hidden="true"><b data-cuenta="barra">120</b> kg <span data-a=".76" data-b=".86">× 5</span></span></p>
-      <p class="li-que" data-a=".6" data-b=".8">Te lo recuerda en cada ejercicio.</p>
+      <i class="j-disco es-izq" style="--k:0" data-a=".1" data-b=".32"></i><i class="j-disco es-der" style="--k:0" data-a=".1" data-b=".32"></i>
+      <i class="j-disco es-izq" style="--k:1" data-a=".36" data-b=".58"></i><i class="j-disco es-der" style="--k:1" data-a=".36" data-b=".58"></i>
+      <i class="j-disco es-diez es-izq" style="--k:2" data-a=".62" data-b=".84"></i><i class="j-disco es-diez es-der" style="--k:2" data-a=".62" data-b=".84"></i>
     </div>
   </div></div>
+  <div class="li-dicho">
+    <p class="li-parte">Entrenar</p>
+    <h2 class="li-pre" id="h-entrenar">¿Cuánto levanté la&nbsp;última&nbsp;vez?</h2>
+    <div class="li-res">
+      <p class="li-num"><span class="sr">120 kg × 5</span><span aria-hidden="true"><b data-cuenta="barra">120</b> kg <span data-a=".84" data-b=".94">× 5</span></span></p>
+      <p class="li-que" data-a=".7" data-b=".9">Te lo recuerda en cada ejercicio.</p>
+    </div>
+    <img class="li-foto" src="assets/img/lista/entrenar.jpg?v=3" width="624" height="1350" loading="lazy" decoding="async" alt="">
+  </div>
 </section>
 
-<section class="li-cap" data-escena="hoy" aria-labelledby="h-anillo">
-  <div class="li-juego" aria-hidden="true"><div class="wrap"><div class="li-hueco">
-    <svg class="j-anillo" viewBox="0 0 400 400"><circle class="j-pista" cx="200" cy="200" r="186"/><circle class="j-lleno" cx="200" cy="200" r="186" pathLength="100" data-a=".36" data-b=".78"/></svg>
-  </div></div></div>
-  <div class="li-dicho"><div class="wrap">
-    <h2 class="li-pre" id="h-anillo">¿Hoy aprieto o&nbsp;aflojo?</h2>
-    <div class="li-encima" aria-hidden="true">
-      <span class="j-ficha" style="--x:-1;--y:-.62" data-a=".02" data-b=".1" data-c=".36" data-d=".48">Sueño <b>6,5 h</b></span>
-      <span class="j-ficha" style="--x:1;--y:-.3" data-a=".09" data-b=".17" data-c=".4" data-d=".52">Fatiga <b>2 de 7</b></span>
-      <span class="j-ficha" style="--x:-1;--y:.08" data-a=".16" data-b=".24" data-c=".44" data-d=".56">Dolor <b>2 de 7</b></span>
-      <span class="j-ficha" style="--x:1;--y:.4" data-a=".23" data-b=".31" data-c=".48" data-d=".6">Ánimo <b>6 de 7</b></span>
-    </div>
-    <div class="li-res">
-      <p class="li-num" data-a=".34" data-b=".46"><span class="sr">83.</span><span aria-hidden="true"><b data-cuenta="anillo">83</b></span></p>
-      <p class="li-que" data-a=".68" data-b=".84"><strong>Hoy puedes apretar.</strong> <i>Cuatro respuestas por la mañana y lo sabes.</i></p>
+<section class="li-cap" id="habitos" data-escena="habitos" aria-labelledby="h-habitos">
+  <div class="li-juego" aria-hidden="true"><div class="li-hueco">
+    <div class="j-noches" data-a="0" data-b=".42" data-c=".46" data-d=".84">
+      <span class="j-grupo es-con" data-a=".78" data-b=".94"><b>4</b> con pantallas</span><span class="j-grupo es-sin" data-a=".78" data-b=".94"><b>6</b> sin pantallas</span>
     </div>
   </div></div>
+  <div class="li-dicho">
+    <p class="li-parte">Hábitos</p>
+    <h2 class="li-pre" id="h-habitos">¿Duermo mejor sin&nbsp;pantallas?</h2>
+    <div class="li-res">
+      <p class="li-num" data-a=".7" data-b=".84"><b>6</b> frente a 4</p>
+      <p class="li-que" data-a=".78" data-b=".94"><i>Tu sueño, del 1 al 7.</i> <i>Tus noches, ordenadas.</i></p>
+    </div>
+    <img class="li-foto" src="assets/img/lista/habitos.jpg?v=3" width="624" height="1350" loading="lazy" decoding="async" alt="">
+  </div>
 </section>
 
-<section class="li-cap" data-escena="analisis" aria-labelledby="h-cuerpo">
-  <div class="li-juego" aria-hidden="true"><div class="wrap"><div class="li-hueco">
-    <canvas class="j-cuerpo" width="340" height="760" data-a=".52" data-b=".78"></canvas>
-  </div></div></div>
-  <div class="li-dicho"><div class="wrap">
-    <h2 class="li-pre" id="h-cuerpo">¿Qué me estoy dejando?</h2>
-    <div class="li-res">
-      <p class="li-num" data-a=".24" data-b=".36"><span class="sr">4 semanas</span><span aria-hidden="true"><b data-cuenta="cuerpo">4</b> semanas</span></p>
-      <p class="li-que" data-a=".5" data-b=".68"><i>Sin tocar los isquios.</i> <i>Dale la vuelta y lo ves.</i></p>
-    </div>
+<section class="li-cap" id="analisis" data-escena="analisis" aria-labelledby="h-analisis">
+  <div class="li-juego" aria-hidden="true"><div class="li-hueco">
+    <canvas class="j-cuerpo" width="340" height="760"></canvas>
   </div></div>
+  <div class="li-dicho">
+    <p class="li-parte">Análisis</p>
+    <h2 class="li-pre" id="h-analisis">¿Qué músculo estoy&nbsp;olvidando?</h2>
+    <div class="li-res">
+      <p class="li-num" data-a=".3" data-b=".45"><span class="sr">4 semanas</span><span aria-hidden="true"><b data-cuenta="cuerpo">4</b> semanas</span></p>
+      <p class="li-que" data-a=".68" data-b=".86"><i>Sin tocar los isquios.</i> <i>Dale la vuelta y lo ves.</i></p>
+    </div>
+    <img class="li-foto" src="assets/img/lista/analisis.jpg?v=3" width="624" height="1350" loading="lazy" decoding="async" alt="">
+  </div>
 </section>
 
-<section class="li-cap" data-escena="objetivo" aria-labelledby="h-linea">
-  <div class="li-juego" aria-hidden="true"><div class="wrap"><div class="li-hueco">
-    <svg class="j-linea" viewBox="0 0 400 400" preserveAspectRatio="none" data-a=".68" data-b=".84"><path class="j-meta" d="M346 112 L400 40" vector-effect="non-scaling-stroke"/></svg>
-    <svg class="j-linea es-traza" viewBox="0 0 400 400" preserveAspectRatio="none" data-a=".04" data-b=".72"><path class="j-traza" d="M0 372 L58 334 L118 342 L190 262 L262 232 L346 112" vector-effect="non-scaling-stroke"/></svg>
-    <i class="j-punto" data-a=".68" data-b=".76"></i>
-    <span class="j-marca es-ini" data-a="0" data-b=".12"><b>107,5</b> kg</span>
-    <span class="j-marca es-fin" data-a=".7" data-b=".84">Meta <b>130</b></span>
-  </div></div></div>
-  <div class="li-dicho"><div class="wrap">
-    <h2 class="li-pre" id="h-linea">¿Esto sirve de&nbsp;algo?</h2>
-    <div class="li-res">
-      <p class="li-num" data-a=".04" data-b=".16"><span class="sr">+12,5 kg</span><span aria-hidden="true"><b data-cuenta="linea">+12,5</b> kg</span></p>
-      <p class="li-que" data-a=".6" data-b=".8"><i>En tu sentadilla.</i> <i>Te faltan 10 para tu meta.</i></p>
-    </div>
+<section class="li-cap" id="evolucion" data-escena="evolucion" aria-labelledby="h-evolucion">
+  <div class="li-juego" aria-hidden="true"><div class="li-hueco">
+    <svg class="j-linea" viewBox="0 0 400 400" preserveAspectRatio="none" data-a=".04" data-b=".8"><path d="M26 336 L106 300 L186 286 L266 236 L346 92" vector-effect="non-scaling-stroke"/></svg>
+    <i class="j-punto es-paso" style="--px:26;--py:336" data-a="0" data-b=".08"></i><i class="j-punto es-paso" style="--px:106;--py:300" data-a=".3" data-b=".38"></i><i class="j-punto es-paso" style="--px:186;--py:286" data-a=".42" data-b=".5"></i><i class="j-punto es-paso" style="--px:266;--py:236" data-a=".54" data-b=".62"></i><i class="j-punto" style="--px:346;--py:92" data-a=".76" data-b=".86"></i>
+    <span class="j-marca" style="--px:26;--py:336" data-a=".02" data-b=".14"><b>61</b> agosto</span>
+    <span class="j-marca es-fin" style="--px:346;--py:92" data-a=".8" data-b=".92"><b>77</b> octubre</span>
   </div></div>
+  <div class="li-dicho">
+    <p class="li-parte">Evolución</p>
+    <h2 class="li-pre" id="h-evolucion">¿Estoy mejor que hace&nbsp;dos&nbsp;meses?</h2>
+    <div class="li-res">
+      <p class="li-num" data-a=".1" data-b=".22"><span class="sr">+16 puntos</span><span aria-hidden="true"><b data-cuenta="linea">+16</b> puntos</span></p>
+      <p class="li-que" data-a=".72" data-b=".9">En recuperación, evaluación a evaluación.</p>
+    </div>
+    <img class="li-foto" src="assets/img/lista/evolucion.jpg?v=3" width="624" height="1350" loading="lazy" decoding="async" alt="">
+  </div>
 </section>
+
+<section class="li-cap" id="objetivo" data-escena="objetivo" aria-labelledby="h-objetivo">
+  <div class="li-juego" aria-hidden="true"><div class="li-hueco">
+    <div class="j-meta"><i class="j-nivel" data-a=".06" data-b=".84"></i><span class="j-tope"><b>130</b> meta</span><span class="j-hoy" data-a=".06" data-b=".84"><b data-cuenta="nivel">120</b> hoy</span></div>
+  </div></div>
+  <div class="li-dicho">
+    <p class="li-parte">Objetivo</p>
+    <h2 class="li-pre" id="h-objetivo">¿Cuánto me falta para mi&nbsp;meta?</h2>
+    <div class="li-res">
+      <p class="li-num" data-a=".04" data-b=".14"><span class="sr">10 kg</span><span aria-hidden="true"><b data-cuenta="meta">10</b> kg</span></p>
+      <p class="li-que" data-a=".74" data-b=".92">Para los 130 en sentadilla.</p>
+    </div>
+    <img class="li-foto" src="assets/img/lista/objetivo.jpg?v=3" width="624" height="1350" loading="lazy" decoding="async" alt="">
+  </div>
+</section>
+</div>
 </div>
 
 <!-- ▓▓ A LA IZQUIERDA, COMO SE HACE CON VARIAS APPS; A LA DERECHA, LO QUE CONSIGUES ▓▓ (sin nombrar a nadie) -->
-<section class="li-dif tone-day" data-escena="dif" aria-labelledby="h-dif">
+<section class="li-dif tone-day" aria-labelledby="h-dif">
   <div class="wrap">
     <h2 class="li-dif-t" id="h-dif">Varias apps. <em>O&nbsp;una.</em></h2>
     <table class="li-tabla">
@@ -204,16 +244,15 @@
 <div class="fade fade-d2n" aria-hidden="true"></div>
 
 <!-- ═══ NOCHE · otra vez el correo ═══ -->
-<section class="li-final tone-dark" data-escena="final" aria-labelledby="h-final">
+<section class="li-final tone-dark" aria-labelledby="h-final">
   <div class="wrap">
-    <div class="li-hueco" aria-hidden="true"></div>
+    <img class="li-producto" src="assets/img/lista/producto.webp?v=1" width="1100" height="1000" loading="lazy" decoding="async" alt="Dos móviles, uno de frente y otro de espaldas. En la pantalla, la app MUEVET+ al terminar un entreno.">
     <div class="li-fin-in">
-      <h2 id="h-final" class="d2 li-fin-t">Deja de entrenar <em>a&nbsp;ciegas.</em></h2>
+      <h2 id="h-final" class="d2 li-fin-t">Entra de los <em>primeros.</em></h2>
       <div data-lista-copia="apuntate-abajo"><a class="btn" href="#apuntate">Avísame</a></div>
     </div>
   </div>
 </section>
-</div>
 </main>
 
 <footer class="foot tone-dark">
@@ -232,7 +271,7 @@
   <div class="foot-mark" aria-hidden="true">MUEVET<span>+</span></div>
 </footer>
 
-<script src="assets/js/lista.js?v=2026-12-25g" defer></script>
-<script src="assets/js/main.js?v=2026-12-25e" defer></script>
+<script src="assets/js/lista.js?v=2026-12-25k" defer></script>
+<script src="assets/js/main.js?v=2026-12-25h" defer></script>
 </body>
 </html>

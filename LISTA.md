@@ -3,18 +3,19 @@
 La portada busca una cosa: **que dejen el correo**. Víctor (25-dic): cosas que le pasan a todo el mundo, que fluya al
 bajar, un juego distinto en cada apartado, los beneficios a la izquierda y a la derecha, más blanco y menos lima, y el correo muy fácil.
 
-1. **Portada**, en blanco: «Entrenas. ¿Y mejoras?», lo que consigue y el correo, sin bajar.
-2. **Cuatro preguntas** que se hace cualquiera que entrena. Cada una se queda quieta y bajar es jugar (`.li-cap`):
-   la barra se carga · cuatro respuestas llenan el anillo · el cuerpo se da la vuelta · la línea sube hasta la meta.
+1. **Portada**, en blanco: «Entrenas. Pero ¿analizas y mejoras?», «Deja de entrenar a ciegas.» y el correo, sin bajar.
+2. **Los seis apartados de la app**, en su orden (Hoy, Entrenar, Hábitos, Análisis, Evolución, Objetivo). Cada uno: una pregunta que se
+   hace cualquiera que entrena, un juego que avanza al bajar, un número y una frase. Arriba se ve en cuál estás, y tocar uno lleva a él.
 3. **Varias apps / una**: tabla de dos columnas (`.li-tabla`).
 4. **Otra vez el correo**, en oscuro. Arriba hay un «Avísame» que solo sale cuando no hay ningún correo a la vista.
 
-**No añadir nada más sin que lo pida.** El lima, solo en el botón, el anillo y los detalles.
+**No añadir nada más sin que lo pida.** El lima, solo en el botón, los juegos y los detalles.
 
 - `index.html` · `assets/css/lista.css` · `assets/js/lista.js` (el formulario y la carga del 3D)
-- `assets/js/fuente/movil3d.js` (lo que se edita) → `assets/js/movil3d.js` (lo que carga la página)
+- `assets/js/fuente/movil3d.js` (la escena) y `iphone.js` (el móvil) se editan → `assets/js/movil3d.js` es lo que carga la página
 - `assets/img/lista/`: un vídeo y una foto por pantalla (la foto es el primer fotograma del vídeo) y `cuerpo/`: el cuerpo de la
   app girado (00–27 media vuelta; 28–35 se enciende lo que falta)
+- `assets/img/lista/producto.webp`: los dos móviles del final, sacados del mismo 3D
 - `assets/img/og-lista.jpg`: la imagen que sale al compartir el enlace
 
 ## Las versiones anteriores, guardadas
@@ -22,6 +23,7 @@ bajar, un juego distinto en cada apartado, los beneficios a la izquierda y a la 
 - **La web completa** con los servicios (Medir, Entrenar, Correr, App, cuestionario): etiqueta de git
   **`web-completa-2026-12-24`**. Para volver: `git checkout web-completa-2026-12-24 -- .`, borrar los archivos
   de la lista, commit y push a `main`. Hay otra copia en `~/Documents/muevetmas.com completa (24-dic-2026)/`.
+- **La lista de las cuatro preguntas** (25-dic por la tarde: el móvil iba de hueco en hueco, con el logo detrás): commit `4b499d7`.
 - **La lista sencilla** (25-dic por la tarde: portada oscura y tres frases): commit `957f84d`.
 - **La lista con la prueba** (25-dic por la tarde: cinco toques y tu número, botón fijo, atajos): commit `8dea231`.
 - **La lista larga con 3D** (25-dic por la mañana, 14 pantallas): commit `d218a0a`, rama `lista-de-la-app`.
@@ -32,14 +34,18 @@ bajar, un juego distinto en cada apartado, los beneficios a la izquierda y a la 
 
 three.js 0.186.1, servido desde aquí (nada de fuera). Se carga después de pintar la página.
 
-- **Dónde se para**: cada `<section data-escena="…">` lleva un `.li-hueco`; el móvil va de hueco en hueco.
-  La postura de cada escena está en `POSES` y su pantalla sale del vídeo del mismo nombre. En los apartados que se quedan
-  quietos, lo que hace mientras bajas está en `JUEGOS`.
+- **Una sola escena**: `.li-escena` se queda pegada a la pantalla dentro de un tramo largo (`.li-viaje`). Nada de lo que hay en ella
+  se mueve con la página: todo (textos, juegos, postura y pantalla del móvil) sale de un solo número, por dónde vas. Por eso
+  subir es exactamente lo mismo que bajar, al revés. **No meter dentro nada que se mueva por su cuenta con la página.**
+- **Cuánto se baja**: `--inicio`, `--paso` y `--cola` en `.li-viaje` (centésimas de pantalla).
+- **Las posturas** están en `POSES`; la única vuelta entera es de la portada a Hoy, y ahí se ve por detrás.
+- **Las pantallas**: `assets/img/lista/<apartado>.jpg` y `.mp4`. El vídeo solo arranca si te paras a mirarlo; deprisa, se ven las fotos.
 - **Las piezas de cada juego** dicen en el HTML entre qué dos momentos entran (`data-a`, `data-b`, de 0 a 1) y, si se van,
   entre cuáles (`data-c`, `data-d`); `lista.js` les pone `--t` y `--s`. El número que corre, en `CUENTAS`.
 - **Mano**: de lado gira, con inercia, y vuelve a su sitio; hacia arriba o abajo la página baja como siempre.
-- **Sin 3D**: con movimiento reducido, ahorro de datos, 2G, sin WebGL 2 o si no llega el archivo se queda el
-  móvil plano, con los mismos textos y el mismo formulario.
+- **Sin 3D**: con movimiento reducido, ahorro de datos, 2G, sin WebGL 2, con el teléfono tumbado o si no llega el archivo, los seis
+  apartados van uno debajo de otro, cada uno con su pantalla, y el mismo formulario.
+- **El móvil** está en `iphone.js`; el símbolo de la trasera es `SIMBOLO`, y quitarlo es borrar esa pieza.
 - **Freno**: resolución ×2 como mucho y 3,4 millones de píxeles; un solo vídeo en marcha; parado si no se ve.
 
 Después de tocar la fuente hay que empaquetar (esbuild y three salen de `mvt-promo/node_modules`):
@@ -59,11 +65,12 @@ cuenta de pruebas con el nombre borrado: nunca grabar «Tú» ni «Coach», ni d
 Las pantallas son de la versión nueva de la app, con una cuenta de ejemplo (lo dice el pie). **Lo que se ve aquí tiene que
 estar en la app el día que salga.** Sin precios. Los números de la página son los de esas pantallas:
 
-- 120 kg × 5 (Entrenar) · 83, «Hoy puedes apretar» (Hoy) · isquios, 4 semanas sin tocar (Análisis) · sentadilla de 107,5 a 120,
-  meta 130 (Objetivo). Si se cambia una pantalla, se cambia el número.
+- 83, «Hoy puedes apretar» (Hoy) · 120 kg × 5 (Entrenar) · sueño 6 sin pantallas y 4 con ellas (Hábitos) · isquios, 4 semanas sin
+  tocar (Análisis) · recuperación de 61 a 77 (Evolución) · sentadilla 120, meta 130 (Objetivo). Si se cambia una pantalla, se cambia el número.
+- La app cuenta, no explica causas: «6 frente a 4», nunca «duermes mejor por no mirar el móvil».
 - La comparación no nombra ninguna app: habla de llevarlo repartido en varias.
-- **El primer mes gratis** (Víctor, 25-dic): el análisis, el progreso y la IA. Está en el texto
-  que la persona acepta, así que **la app tiene que darlo el día que salga**. Hoy en la app no hay ningún cobro.
+- **El plan Fundador** (Víctor, 25-dic): el primer mes gratis y, después, más barato que el precio normal. Está en el texto que la
+  persona acepta, así que **la app tiene que darlo el día que salga**. Aquí no se dice ningún precio.
 
 ## El formulario
 
@@ -72,10 +79,11 @@ Con cada correo se guarda el texto que la persona tenía delante y `PERMISO_VERS
 `.li-permiso`, se sube `PERMISO_VERSION`.
 
 - «¿Querías decir…?» solo sale si el dominio tiene una errata.
-- **500 plazas**: el mes gratis es para las 500 primeras personas (Víctor, 25-dic). Al llegar a 500 la página quita la
-  oferta sola y deja solo el aviso. Quién la tiene: los que llevan `-mes` al final de `permiso.version`.
-- **Cuántas van** («Ya van más de 200»): el número de verdad, de `lista.muevetmas.com/cuantos`, hacia abajo a decenas y a
-  partir de 51. Antes, o si el servidor no contesta, no sale. En local, `?ejemplo=200` y `?ejemplo=500` para mirarlo.
+- **100 plazas de plan Fundador** (Víctor, 25-dic; antes eran 500 con el primer mes, y no llegó a apuntarse nadie). Al llegar a 100
+  la página quita la oferta sola y deja solo el aviso. Quién la tiene: los que llevan `-fundador` al final de `permiso.version`.
+  El número está en dos sitios: `PLAZAS` en `lista.js` y en `src/lista.js` de `muevet-gestion`.
+- **Cuántas quedan** («Quedan menos de 50.»): sale del número de verdad, de `lista.muevetmas.com/cuantos`, que lo da hacia abajo a
+  decenas y a partir de 51. Antes, o si el servidor no contesta, no sale. En local, `?ejemplo=50` y `?ejemplo=100` para mirarlo.
 - **«Antes que nadie» es una promesa**: el correo con el enlace se manda antes de anunciar la salida en redes.
 
 ## Dónde van los correos

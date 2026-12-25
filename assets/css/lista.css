@@ -5,23 +5,40 @@
    un iPhone: título, correo y botón se ven sin bajar, y el móvil asoma.
 
    Dos maneras de verse:
-   · html.va-3d  → el móvil en 3D (assets/js/movil3d.js) acompaña la página: cada apartado le guarda un hueco (.li-hueco)
-   · sin la clase → sin WebGL, con «reducir movimiento» o con ahorro de datos: el móvil plano arriba y los apartados en filas
+   · html.va-3d  → la escena: una pantalla pegada donde todo pasa en su sitio al bajar, con el móvil en 3D (assets/js/movil3d.js)
+   · sin la clase → sin WebGL, con «reducir movimiento», con ahorro de datos o con el teléfono tumbado: el móvil plano arriba y
+     los apartados uno debajo de otro, cada uno con su pantalla
    ════════════════════════════════════════════════════════════════ */
 
-/* ══ El viaje y el lienzo del 3D ══
-   El lienzo va pegado a la pantalla, por encima de los fondos y por debajo de los textos. Deja pasar el dedo hacia arriba
-   y hacia abajo (pan-y): solo el gesto de lado gira el móvil. */
-.li-viaje{ position:relative }
-.li-escenario{ display:none }
-.va-3d .li-escenario{ display:block; position:sticky; top:0; z-index:1; height:100vh; height:100lvh; margin-bottom:-100vh; margin-bottom:-100lvh; overflow:hidden; pointer-events:none }
-.li-lienzo{ display:block; width:100%; height:100%; opacity:0; pointer-events:auto; touch-action:pan-y pinch-zoom; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; transition:opacity .6s var(--ease-out) }
+/* ══ La escena ══
+   .li-viaje es un tramo largo; .li-escena, lo único que se ve, se queda pegada dentro. Nada de lo que hay en ella se mueve con la
+   página: movil3d.js lo pinta todo según por dónde vas. --inicio, --paso y --cola: cuánto se baja en la portada, en cada apartado y al
+   final (en centésimas de pantalla). El lienzo deja pasar el dedo hacia arriba y hacia abajo (pan-y): solo el gesto de lado gira el móvil. */
+.li-viaje{ position:relative; --inicio:95; --paso:100; --cola:8 }
+.li-lienzo, .li-sitio{ display:none }
+.va-3d .li-viaje{ height:calc(100lvh + (var(--inicio) + 6 * var(--paso) + var(--cola)) * 1svh) }
+.va-3d .li-escena{ position:sticky; top:0; height:100lvh; overflow:hidden; overflow:clip; isolation:isolate; background:var(--day) }
+.va-3d .li-lienzo{ display:block; position:absolute; inset:0; z-index:1; width:100%; height:100%; opacity:0; touch-action:pan-y pinch-zoom; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; transition:opacity .6s var(--ease-out) }
 .lista-3d .li-lienzo{ opacity:1 }
 .li-lienzo.encima{ cursor:grab }
 .li-lienzo.cogido{ cursor:grabbing }
 .li-cinta{ position:absolute; left:0; top:0; width:2px; height:2px; opacity:.01; pointer-events:none }
-.va-3d .foot{ z-index:2 }   /* el lienzo sigue pegado al llegar al pie: el pie, por encima, para que sus enlaces se toquen */
-.va-3d .li-copy, .va-3d .li-dif .wrap, .va-3d .li-fin-in{ position:relative; z-index:2 }
+.va-3d .li-hero, .va-3d .li-cap .li-juego, .va-3d .li-cap .li-dicho{ position:absolute; inset:0 0 auto; height:100svh }
+.va-3d .li-cap{ display:contents }
+.va-3d .li-juego{ z-index:0; opacity:0; visibility:hidden; pointer-events:none }
+.va-3d .li-dicho{ z-index:2; opacity:0; visibility:hidden; pointer-events:none }
+.va-3d .li-hero{ z-index:3; pointer-events:none }
+.va-3d .li-copy > *{ pointer-events:auto }
+.de-golpe .li-hero, .de-golpe .li-juego, .de-golpe .li-dicho{ transition:opacity .22s linear }   /* tras un salto, que no parpadee */
+
+/* Los apartados de la app, arriba: se enciende el que estás viendo */
+.li-partes{ display:none }
+.va-3d .li-partes{ display:flex; justify-content:space-between; position:absolute; top:calc(58px + env(safe-area-inset-top, 0px)); left:0; right:0; max-width:520px; margin-inline:auto; padding-inline:calc(var(--gut) - 5px); transition:opacity .25s ease, visibility 0s }
+.li-partes a{ position:relative; padding:12px 5px 13px; font-size:clamp(11px, 3.35vw, 14.5px); line-height:1.3; letter-spacing:-.01em; font-weight:520; color:#63645E; text-decoration:none; white-space:nowrap; -webkit-tap-highlight-color:transparent; transition:color .2s ease }
+.li-partes a::after{ content:''; position:absolute; left:5px; right:5px; bottom:7px; height:3px; border-radius:2px; background:var(--lime); transform:scaleX(0); transition:transform .3s var(--ease-out) }
+.li-partes a[aria-current="true"]{ color:var(--ink); font-weight:680; letter-spacing:-.022em }
+.li-partes a[aria-current="true"]::after{ transform:none }
+.sin-partes .li-partes{ opacity:0; visibility:hidden; transition:opacity .2s ease, visibility 0s .2s }
 
 /* Casi blanco: el lima se queda para el botón, el anillo y poco más */
 .lista-page{ --day:#FBFBF9; background:var(--day) }
@@ -34,21 +51,23 @@
 
 /* ══ La portada ══ */
 .li-hero{ position:relative; overflow:hidden; padding:calc(88px + env(safe-area-inset-top, 0px)) 0 0 }
-.li-hero-in{ display:grid; gap:36px }
-.li-copy{ display:grid; gap:16px; min-width:0 }
-.li-title{ max-width:10ch }
-.li-sub{ max-width:36ch; color:var(--fg-dim); font-size:17px; line-height:1.48; text-wrap:pretty }
-.li-sub strong{ color:var(--fg); font-weight:620; white-space:nowrap }
+.va-3d .li-hero{ padding-top:calc(116px + env(safe-area-inset-top, 0px)); overflow:visible }
+.li-hero-in{ display:grid; gap:30px }
+.li-copy{ display:grid; gap:12px; min-width:0 }
+.li-antes{ font-family:var(--display); font-weight:620; font-size:clamp(18px, 5.1vw, 25px); line-height:1.2; letter-spacing:-.022em; color:var(--ink) }
+.li-title{ max-width:none }
+.lista-page .li-title{ font-size:clamp(35px, 10.9vw, 64px) }
+.li-sub{ max-width:36ch; color:var(--fg-dim); font-size:17px; line-height:1.45; text-wrap:pretty }
 
 /* El correo: una cápsula con el botón dentro */
 .li-alta{ max-width:480px; scroll-margin-top:96px }
-.li-copy .li-alta{ margin-top:8px }
+.li-copy .li-alta{ margin-top:10px }
 .li-form{ display:grid; grid-template-columns:minmax(0,1fr); gap:13px }   /* sin el minmax, el campo se sale en móviles de 360–390 */
-.li-label{ display:grid; gap:4px }
-.li-label b{ font-family:var(--display); font-weight:640; font-size:clamp(18px, 5vw, 23px); line-height:1.22; letter-spacing:-.02em; color:var(--fg); text-wrap:balance }
-.li-label small{ font-size:14.5px; line-height:1.42; color:var(--fg-dim); text-wrap:pretty }
-.li-ya{ font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--fg) }
-[data-mes][hidden], [data-sin-mes][hidden]{ display:none !important }
+.li-label{ display:grid; gap:2px }
+.li-label b{ font-family:var(--display); font-weight:660; font-size:clamp(16.5px, 4.5vw, 20px); line-height:1.25; letter-spacing:-.018em; color:var(--fg); text-wrap:balance }
+.li-plan{ font-size:clamp(15px, 4.1vw, 17px); line-height:1.35; font-weight:480; color:var(--fg) }
+.li-ya{ font-size:15px; font-weight:560; font-variant-numeric:tabular-nums; color:var(--fg-dim) }
+[data-fundador][hidden], [data-sin-plaza][hidden]{ display:none !important }
 .li-campo{ display:flex; align-items:center; gap:6px; padding:6px; border-radius:999px; background:#fff; box-shadow:inset 0 0 0 1.5px rgba(11,11,12,.2), 0 14px 34px -20px rgba(11,11,12,.45); transition:box-shadow .2s ease, background-color .2s ease }
 .li-campo:focus-within{ box-shadow:inset 0 0 0 2px var(--ink), 0 0 0 5px rgba(200,224,0,.45) }
 .li-campo input{ flex:1; min-width:0; height:54px; padding:0 8px 0 20px; border:0; background:none; font-size:16px; color:var(--fg); caret-color:var(--fg) }
@@ -64,7 +83,7 @@
 .li-estado{ font-size:15px; line-height:1.45; color:var(--err-d) }
 .tone-dark .li-estado{ color:var(--err-n) }
 .li-estado:empty{ display:none }
-.li-nota{ font-size:13.5px; line-height:1.5; color:var(--fg-dim); text-wrap:pretty }
+.li-nota{ margin-top:-4px; font-size:13px; line-height:1.5; color:var(--fg-dim); text-wrap:pretty }
 .li-nota a{ color:var(--fg); text-underline-offset:3px; padding-block:12px }
 .li-trampa{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden }
 
@@ -81,53 +100,57 @@
 
 /* El móvil plano: lo que se ve mientras llega el 3D, y lo que se queda si no puede llegar */
 .li-app{ position:relative; display:grid; justify-items:center; perspective:1500px }
-.li-app::before{ content:''; position:absolute; z-index:0; left:50%; top:0; width:150vw; max-width:900px; aspect-ratio:1; transform:translateX(-50%); background:radial-gradient(closest-side, rgba(200,224,0,.16), rgba(200,224,0,.05) 48%, transparent 76%) }
 .li-app .phone{ z-index:1; width:min(290px, 74vw); --ry:0deg; --rx:0deg }
 html:not(.va-3d) .li-app{ max-height:560px; overflow:hidden; padding-top:10px; -webkit-mask-image:linear-gradient(#000 calc(100% - 200px), transparent calc(100% - 20px)); mask-image:linear-gradient(#000 calc(100% - 200px), transparent calc(100% - 20px)) }
 .li-app .clip-frame{ aspect-ratio:624/1350; background:#060606 }
 .li-app .clip-play:not([hidden]){ display:inline-flex }
-.va-3d .li-app .phone, .va-3d .li-app::before{ transition:opacity .5s var(--ease-out) }
-.lista-3d .li-app .phone, .lista-3d .li-app::before{ opacity:0 }
+/* el mismo aluminio claro que el del 3D */
+.li-app .phone{ background:linear-gradient(145deg, #F1F1F2, #B9BABD 38%, #E2E2E4 62%, #A6A7AB) } .li-app .phone::before, .li-app .phone::after{ background:#B0B1B5 } .li-app .phone-screen{ background:#060606 }
+.va-3d .li-app .phone{ transition:opacity .5s var(--ease-out) }
+.lista-3d .li-app .phone{ opacity:0 }
 
-.motion .li-title{ animation:rise .9s var(--ease-out) both }
+.motion .li-antes, .motion .li-title{ animation:rise .9s var(--ease-out) both }
 .motion .li-sub{ animation:rise-fade .8s .1s var(--ease-out) both }
 .motion .li-copy .li-alta{ animation:rise-fade .8s .18s var(--ease-out) both }
 
-/* ══ CUATRO PREGUNTAS ══
-   Cada apartado mide más que la pantalla y se queda pegado mientras bajas (.li-juego, detrás del móvil; .li-dicho, delante). lista.js
-   pone en cada pieza --t (entra, 0…1) y --s (se va, 0…1); sin 3D valen 1 y 0 y no se queda nada pegado. */
-.li-hueco:not(.li-app){ display:none }
-.li-caps{ position:relative; padding-bottom:4svh }
-.li-pre{ font-family:var(--display); font-weight:660; font-size:clamp(33px, 9.2vw, 42px); line-height:1.02; letter-spacing:-.036em; text-wrap:balance }
-.li-num{ font-family:var(--display); font-weight:560; font-size:clamp(22px, 6vw, 28px); line-height:1.05; letter-spacing:-.025em; font-variant-numeric:tabular-nums }
-.li-num b{ font-weight:740; font-size:clamp(46px, 13vw, 60px); letter-spacing:-.045em }
-.li-que{ font-size:17px; line-height:1.4; color:var(--fg-dim); text-wrap:balance }
+/* ══ LOS SEIS APARTADOS ══
+   lista.js pone en cada pieza --t (entra, 0…1) y --s (lo segundo que hace, 0…1); sin 3D no hay juegos: pregunta, respuesta y pantalla. */
+.li-pre{ font-family:var(--display); font-weight:660; font-size:clamp(28px, 8vw, 40px); line-height:1.04; letter-spacing:-.036em; text-wrap:balance }
+.li-num{ font-family:var(--display); font-weight:560; font-size:clamp(20px, 5.6vw, 28px); line-height:1.05; letter-spacing:-.025em; font-variant-numeric:tabular-nums }
+.li-num b{ font-weight:740; font-size:clamp(42px, 12vw, 58px); letter-spacing:-.045em }
+.li-que{ font-size:16.5px; line-height:1.4; color:var(--fg-dim); text-wrap:balance }
 .li-que strong{ display:block; font-weight:640; color:var(--fg) }
 .li-que i{ display:inline-block; font-style:normal }
-.li-res{ display:grid; gap:6px }
+.li-res{ display:grid; gap:4px }
 
-/* Sin 3D: pregunta y respuesta, una debajo de otra */
+/* Sin 3D: cada apartado con su nombre, su pregunta, su respuesta y su pantalla */
 html:not(.va-3d) .li-juego, html:not(.va-3d) .li-encima{ display:none }
-html:not(.va-3d) .li-cap{ max-width:var(--wrap); margin-inline:auto }
-html:not(.va-3d) .li-dicho .wrap{ display:grid; gap:14px; padding-block:32px }
-html:not(.va-3d) .li-cap + .li-cap .wrap{ box-shadow:0 -1px 0 var(--line-2) }
+html:not(.va-3d) .li-cap{ max-width:var(--wrap); margin-inline:auto; padding-inline:var(--gut); scroll-margin-top:64px }
+html:not(.va-3d) .li-dicho{ display:grid; gap:14px; padding-block:40px }
+html:not(.va-3d) .li-cap + .li-cap .li-dicho{ box-shadow:0 -1px 0 var(--line-2) }
+.li-parte{ justify-self:start; padding:5px 11px 6px; border-radius:999px; background:var(--ink); color:var(--snow); font-size:13.5px; font-weight:600; letter-spacing:-.005em }
+.li-foto{ width:min(250px, 66vw); height:auto; aspect-ratio:624/1350; margin:8px 0 0 8px; border-radius:36px; background:#060606; box-shadow:0 0 0 7px #0b0b0c, 0 0 0 8.5px #b9babd, 0 30px 50px -26px rgba(0,0,0,.5) }
+.va-3d .li-parte, .va-3d .li-foto{ display:none }
 
-.va-3d .li-hueco:not(.li-app){ display:block; justify-self:center; width:calc(var(--alto) * .49); height:var(--alto); max-width:100% }
-.va-3d .li-caps{ --alto:min(53svh, 560px); --cy:51.5svh; --lejos:60vw; --w:100vw }
-.va-3d .li-cap{ position:relative; display:grid; height:172svh }
-.va-3d .li-cap + .li-cap{ margin-top:-14svh }
-@media(max-width:899px){ .va-3d .li-cap[data-escena="hoy"], .va-3d .li-cap[data-escena="objetivo"]{ --cy:48svh } }   /* la pregunta cabe en una línea: el móvil sube y deja sitio a la respuesta */
-.va-3d .li-juego, .va-3d .li-dicho{ grid-area:1 / 1; position:sticky; top:0; align-self:start; height:100svh; min-width:0 }
-.va-3d .li-juego{ z-index:0; overflow:hidden; overflow:clip }
-.va-3d .li-dicho{ z-index:2; pointer-events:none }
-.va-3d .li-cap .wrap{ position:relative; height:100% }
-.va-3d .li-cap .li-hueco, .va-3d .li-encima{ position:absolute; left:50%; top:var(--cy); width:calc(var(--alto) * .49); height:var(--alto); max-width:none; transform:translate(-50%, -50%) }
-.va-3d .li-pre{ position:absolute; inset:calc(82px + env(safe-area-inset-top, 0px)) var(--gut) auto; text-align:center }
-.va-3d .li-res{ position:absolute; inset:auto var(--gut) calc(20px + env(safe-area-inset-bottom, 0px)); text-align:center; justify-items:center }
-.va-3d .li-num[data-a], .va-3d .li-num [data-a], .va-3d .li-que{ --t:1; display:inline-block; opacity:var(--t); transform:translateY(calc((1 - var(--t)) * 14px)) }
+.va-3d .li-escena{ --alto:min(50svh, 560px); --cy:55svh; --lejos:60vw; --w:100vw }
+.va-3d .li-sitio, .va-3d .li-cap .li-hueco, .va-3d .li-encima{ display:block; position:absolute; left:50%; top:var(--cy); width:calc(var(--alto) * .49); height:var(--alto); transform:translate(-50%, -50%) }
+.va-3d .li-sitio{ width:var(--w); z-index:0; pointer-events:none }
+.va-3d .li-pre{ position:absolute; inset:calc(110px + env(safe-area-inset-top, 0px)) var(--gut) auto; text-align:center }
+.va-3d .li-res{ position:absolute; inset:auto var(--gut) calc(16px + env(safe-area-inset-bottom, 0px)); min-height:calc(20svh - 30px); align-content:center; text-align:center; justify-items:center }
+.va-3d .li-num[data-a], .va-3d .li-num [data-a], .va-3d .li-que{ --t:1; display:inline-block; opacity:var(--t); transform:translateY(calc((1 - var(--t)) * 10px)) }
+.va-3d .li-num[data-a], .va-3d .li-num [data-a], .va-3d .li-que, .va-3d .j-ficha, .va-3d .j-disco, .va-3d .j-marca, .va-3d .j-punto, .va-3d .j-grupo{ will-change:opacity, transform }   /* cada pieza en su capa: Safari no deja restos al subir */
 
-/* 1 · La barra: bajar es cargarla. 20 de barra + 20 + 20 + 10 por lado = 120, lo que dice el móvil */
-.j-barra{ position:absolute; left:50%; top:50%; --g:clamp(19px, 5.1vw, 30px); --m:calc(var(--alto) * .243 + 7px) }
+/* Hoy · el anillo: cuatro respuestas entran en el móvil y se llena */
+.j-anillo{ position:absolute; left:50%; top:50%; width:min(var(--w) * .95, var(--alto) * 1.02); max-width:none; aspect-ratio:1; transform:translate(-50%, -50%) rotate(-90deg); overflow:visible }
+.j-anillo circle{ fill:none; stroke-width:22 }
+.j-pista{ stroke:rgba(11,11,12,.07) }
+.j-lleno{ --t:1; stroke:var(--lime); stroke-linecap:round; stroke-dasharray:calc(var(--t) * 83) 100; opacity:min(1, calc(var(--t) * 30)) }
+.j-ficha{ --t:1; --s:0; position:absolute; left:50%; top:50%; padding:9px 14px 10px; border-radius:15px; background:#fff; box-shadow:0 0 0 1px rgba(11,11,12,.06), 0 18px 36px -16px rgba(11,11,12,.45); font-size:13.5px; line-height:1.25; color:var(--fg-dim); white-space:nowrap; opacity:min(var(--t), calc((1 - var(--s)) * 1.6));
+  transform:translate(-50%, -50%) translate(calc(var(--x) * min(var(--w) * .33, var(--alto) * .36) * (1 - var(--s))), calc(var(--y) * var(--alto) * .5 * (1 - var(--s)))) scale(calc((.8 + var(--t) * .2) * (1 - var(--s) * .55))) }
+.j-ficha b{ display:block; font-family:var(--display); font-weight:680; font-size:19px; letter-spacing:-.025em; color:var(--ink) }
+
+/* Entrenar · la barra: bajar es cargarla. 20 de barra + 20 + 20 + 10 por lado = 120, lo que dice el móvil */
+.j-barra{ position:absolute; left:50%; top:50%; --g:clamp(19px, 5.1vw, 30px); --m:calc(var(--alto) * .2475 + 7px) }
 .j-eje{ --t:1; position:absolute; top:-5px; left:calc(var(--w) * -.5); width:var(--w); height:10px; border-radius:5px; background:linear-gradient(180deg, #E4E4E0, #A9A9A4 45%, #6F706B); transform:scaleX(var(--t)) }
 .j-disco{ --t:1; --h:.6; position:absolute; width:var(--g); height:calc(var(--alto) * var(--h)); top:calc(var(--alto) * var(--h) / -2); border-radius:7px; background:linear-gradient(90deg, #303236, #0E0F11 26%, #1B1C1F 62%, #060607); box-shadow:0 18px 30px -14px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.07); opacity:min(1, calc(var(--t) * 6)) }
 .j-disco::after{ content:'20'; position:absolute; left:0; right:0; top:12px; text-align:center; font-family:var(--display); font-weight:700; font-size:12px; letter-spacing:-.02em; color:#F5F5F0 }
@@ -136,31 +159,38 @@ html:not(.va-3d) .li-cap + .li-cap .wrap{ box-shadow:0 -1px 0 var(--line-2) }
 .j-disco.es-der{ left:calc(var(--m) + var(--k) * (var(--g) + 3px)); transform:translateX(calc((1 - var(--t)) * var(--lejos))) }
 .j-disco.es-izq{ right:calc(var(--m) + var(--k) * (var(--g) + 3px)); transform:translateX(calc((1 - var(--t)) * var(--lejos) * -1)) }
 
-/* 2 · El anillo: cuatro respuestas entran en el móvil y se llena */
-.j-anillo{ position:absolute; left:50%; top:50%; width:min(var(--w) * .95, var(--alto) * 1.02); max-width:none; aspect-ratio:1; transform:translate(-50%, -50%) rotate(-90deg); overflow:visible }
-.j-anillo circle{ fill:none; stroke-width:22 }
-.j-pista{ stroke:rgba(11,11,12,.07) }
-.j-lleno{ --t:1; stroke:var(--lime); stroke-linecap:round; stroke-dasharray:calc(var(--t) * 83) 100; opacity:min(1, calc(var(--t) * 30)) }
-.j-ficha{ --t:1; --s:0; position:absolute; left:50%; top:50%; padding:10px 15px 11px; border-radius:16px; background:#fff; box-shadow:0 0 0 1px rgba(11,11,12,.06), 0 18px 36px -16px rgba(11,11,12,.45); font-size:14px; line-height:1.25; color:var(--fg-dim); white-space:nowrap; opacity:min(var(--t), calc((1 - var(--s)) * 1.6));
-  transform:translate(-50%, -50%) translate(calc(var(--x) * min(var(--w) * .285, var(--alto) * .31) * (1 - var(--s))), calc(var(--y) * var(--alto) * .5 * (1 - var(--s)))) scale(calc((.8 + var(--t) * .2) * (1 - var(--s) * .55))) }
-.j-ficha b{ display:block; font-family:var(--display); font-weight:680; font-size:20px; letter-spacing:-.025em; color:var(--ink) }
+/* Hábitos · las noches: salen mezcladas, una a una; bajar es ordenarlas, y la diferencia se ve sola (lista.js crea las 20) */
+.j-noches{ --t:1; --s:1; position:absolute; left:50%; top:50%; --gordo:min(var(--w) * .0145, 9px) }
+.j-noche{ position:absolute; left:calc(var(--gordo) / -2); bottom:calc(var(--alto) * -.36); width:var(--gordo); height:calc(var(--alto) * var(--h) * .105); border-radius:99px; background:#BFC0BB; transform-origin:50% 100%;
+  transform:translateX(calc(var(--w) * (var(--x0) * (1 - var(--s)) + var(--x1) * var(--s)))) scaleY(clamp(0, var(--t) * 3 - var(--n) * .1, 1)) }
+.j-noche.es-sin{ background:var(--lime) }
+.j-grupo{ --t:1; position:absolute; top:calc(var(--alto) * .39); width:calc(var(--w) * .27); text-align:center; font-size:13.5px; line-height:1.2; color:var(--fg-dim); opacity:var(--t) }
+.j-grupo b{ display:block; font-family:var(--display); font-weight:720; font-size:30px; letter-spacing:-.04em; line-height:1; color:var(--ink) }
+.j-grupo.es-con{ left:calc(var(--w) * -.485) } .j-grupo.es-sin{ left:calc(var(--w) * .215) }
 
-/* 3 · El cuerpo: bajar es darle la vuelta */
-.j-cuerpo{ --t:0; position:absolute; left:50%; top:52.5%; height:calc(var(--alto) * 1.02); width:auto; max-width:none; transform:translate(-50%, -50%) translateX(calc(var(--t) * var(--w) * -.235)) scale(calc(1 - var(--t) * .06)) }
+/* Análisis · el cuerpo: bajar es darle la vuelta */
+.j-cuerpo{ position:absolute; left:50%; top:50%; height:calc(var(--alto) * 1.02); width:auto; max-width:none; transform:translate(-50%, -50%) translateX(calc(var(--w) * -.235)) }
 
-/* 4 · La línea: bajar es subirla */
-.j-linea{ --t:1; position:absolute; left:50%; top:50%; width:var(--w); height:var(--alto); max-width:none; transform:translate(-50%, -50%); overflow:visible; opacity:var(--t) }
+/* Evolución · la línea: bajar es subirla. Los puntos van en las unidades del dibujo (400 × 400) */
+.j-linea{ --t:1; position:absolute; left:50%; top:50%; width:var(--w); height:var(--alto); max-width:none; transform:translate(-50%, -50%); overflow:visible; clip-path:inset(-20px calc(100% - var(--t) * 88%) -20px -20px) }
 .j-linea path{ fill:none; stroke-width:6; stroke-linecap:round; stroke-linejoin:round; stroke:var(--ink) }
-.j-linea.es-traza{ opacity:1; clip-path:inset(-20px calc(100% - var(--t) * 88%) -20px -20px) }
-.j-linea .j-meta{ stroke-width:4; stroke-dasharray:2 11; stroke:rgba(11,11,12,.45) }
-.j-punto{ --t:1; position:absolute; left:calc(50% + var(--w) * .365); top:28%; width:26px; height:26px; margin:-13px; border-radius:50%; background:var(--lime); box-shadow:0 0 0 5px var(--day), 0 0 0 7px var(--ink); transform:scale(var(--t)) }
-.j-marca{ --t:1; position:absolute; font-size:14px; line-height:1.2; color:var(--fg-dim); white-space:nowrap; opacity:var(--t) }
-.j-marca b{ font-family:var(--display); font-weight:680; font-size:19px; letter-spacing:-.02em; color:var(--ink) }
-.j-marca.es-ini{ left:calc(50% - var(--w) * .5 + 16px); top:71% }
-.j-marca.es-fin{ right:calc(50% - var(--w) * .5 + 14px); top:-3%; text-align:right }
+.j-punto, .j-marca{ --t:1; position:absolute; left:calc(50% + var(--w) * (var(--px) / 400 - .5)); top:calc(var(--py) / 400 * 100%) }
+.j-punto{ width:26px; height:26px; margin:-13px; border-radius:50%; background:var(--lime); box-shadow:0 0 0 5px var(--day), 0 0 0 7px var(--ink); transform:scale(var(--t)) }
+.j-punto.es-paso{ width:14px; height:14px; margin:-7px; background:var(--ink); box-shadow:0 0 0 4px var(--day) }
+.j-marca{ font-size:13.5px; line-height:1.15; color:var(--fg-dim); white-space:nowrap; opacity:var(--t); transform:translate(-10px, 18px) }
+.j-marca b{ display:block; font-family:var(--display); font-weight:720; font-size:26px; letter-spacing:-.035em; color:var(--ink) }
+.j-marca.es-fin{ transform:translate(-50%, calc(-100% - 22px)); text-align:center }
+
+/* Objetivo · el nivel: bajar es subirlo hasta quedarte a 10 de la meta. De 100 (abajo) a 130 (la raya) */
+.j-meta{ --caja:calc(var(--alto) * 1.02); --tope:.9; position:absolute; left:50%; top:50%; width:min(var(--w) * .9, var(--alto) * 1.08); height:var(--caja); transform:translate(-50%, -50%); border-radius:32px; background:rgba(11,11,12,.05); overflow:hidden }
+.j-nivel{ --t:1; position:absolute; inset:auto 0 0; height:calc(var(--caja) * var(--tope) * (.25 + var(--t) * .4167)); background:rgba(200,224,0,.34); border-top:4px solid var(--lime) }
+.j-tope, .j-hoy{ position:absolute; font-size:13.5px; line-height:1.15; color:var(--fg-dim) }
+.j-tope b, .j-hoy b{ display:block; font-family:var(--display); font-weight:720; font-size:24px; letter-spacing:-.035em; color:var(--ink) }
+.j-tope{ inset:calc(var(--caja) * (1 - var(--tope))) 0 auto; padding:7px 13px; text-align:right; border-top:2px dashed rgba(11,11,12,.4) }
+.j-hoy{ --t:1; left:13px; bottom:calc(var(--caja) * var(--tope) * (.25 + var(--t) * .4167) + 8px) }
 
 /* ══ A la izquierda, varias apps; a la derecha, lo que consigues ══ */
-.li-dif{ position:relative; padding:5svh 0 9svh }
+.li-dif{ position:relative; padding:7svh 0 9svh }
 .li-dif .wrap{ display:grid; gap:28px }
 .li-dif-t{ font-family:var(--display); font-weight:380; font-size:clamp(42px, 11.6vw, 84px); line-height:1; letter-spacing:-.036em }
 .li-dif-t em{ font-weight:720 }
@@ -177,7 +207,7 @@ html:not(.va-3d) .li-cap + .li-cap .wrap{ box-shadow:0 -1px 0 var(--line-2) }
 .motion .li-tabla td:last-child .ico{ stroke-dasharray:24; stroke-dashoffset:24; transition:opacity .2s, stroke-dashoffset .5s .15s var(--ease-io) }
 .motion .li-tabla tr.se-ve td:last-child > *{ opacity:1; stroke-dashoffset:0 }
 
-.li-hecho[hidden], .li-form[hidden], .li-duda[hidden], .li-ya[hidden]{ display:none }
+.li-hecho[hidden], .li-form[hidden], .li-duda[hidden], .li-ya[hidden], .li-plan[hidden]{ display:none }
 
 /* ══ «¿Querías decir…?» ══ Solo sale si el dominio tiene una errata */
 .li-ficha{ flex:none; min-height:44px; padding:0 clamp(9px, 2.9vw, 14px); border:0; border-radius:999px; background:none; box-shadow:inset 0 0 0 1.5px var(--line-2); color:var(--fg); font:inherit; font-size:14.5px; letter-spacing:-.01em; font-weight:560; cursor:pointer; touch-action:manipulation; transition:transform .16s var(--ease-out), background-color .16s ease }
@@ -189,41 +219,45 @@ html:not(.va-3d) .li-cap + .li-cap .wrap{ box-shadow:0 -1px 0 var(--line-2) }
 
 /* ══ Otra vez el correo ══ */
 .li-final{ padding:24px 0 clamp(72px, 12vh, 140px) }
-.li-fin-in{ display:grid; gap:26px; min-width:0 }
+.li-final .wrap{ display:grid; gap:28px }
+.li-producto{ display:block; width:min(100%, 460px); height:auto; margin-inline:auto }
+.li-fin-in{ display:grid; gap:24px; min-width:0 }
 .li-fin-t{ max-width:12ch }
-.va-3d .li-final{ --alto:min(58svh, 540px) }
-.va-3d .li-final .wrap{ display:grid; gap:36px }
 
-/* Pantallas bajitas (iPhone SE): móvil más pequeño, para que la pregunta y la respuesta quepan con él */
-@media(max-height:640px) and (max-width:899px){ .va-3d .li-caps{ --alto:47svh } .va-3d .li-pre{ top:72px; font-size:30px } .li-num b{ font-size:42px } .li-que{ font-size:16px } }
-@media(min-width:600px) and (max-width:899px){ .li-pre{ font-size:52px } .li-que{ font-size:20px } .li-num b{ font-size:76px } .va-3d .li-caps{ --w:min(100vw, 760px) } }
-@media(min-width:600px) and (max-width:899px) and (min-height:900px){ .va-3d .li-caps{ --alto:min(56svh, 760px) } .va-3d .li-final{ --alto:min(52svh, 640px) } }
+/* Pantallas bajitas (iPhone SE, Instagram en móviles pequeños) */
+@media(max-height:640px) and (max-width:899px){
+  .va-3d .li-hero{ padding-top:104px } .li-copy{ gap:8px } .li-copy .li-alta{ margin-top:6px } .li-form{ gap:10px } .li-campo input{ height:48px } .li-hero-in{ gap:20px }
+  .lista-page .li-title{ font-size:clamp(33px, 9.9vw, 40px) } .li-sub{ font-size:16px }
+  .va-3d .li-escena{ --alto:45svh; --cy:54svh } .va-3d .li-pre{ inset-block-start:102px; font-size:26px } .va-3d .li-res{ gap:2px; bottom:10px } .li-num b{ font-size:38px } .li-que{ font-size:15.5px }
+}
+@media(min-width:600px) and (max-width:899px){ .li-pre{ font-size:50px } .li-que{ font-size:20px } .li-num b{ font-size:72px } .va-3d .li-escena{ --w:min(100vw, 760px) } .va-3d .li-pre{ inset-block-start:122px } }
+@media(min-width:600px) and (max-width:899px) and (min-height:900px){ .va-3d .li-escena{ --alto:min(54svh, 760px) } }
 @media(max-width:339px){ .li-campo{ flex-direction:column; align-items:stretch; border-radius:28px } .li-campo input{ flex:none } }
 @media(min-width:760px){ .li-tabla th, .li-tabla td{ font-size:19px; padding-block:22px } .li-tabla th:last-child, .li-tabla td:last-child{ padding-inline:30px } .li-tabla th:last-child{ font-size:22px } .li-tabla td:last-child .ico{ width:23px; height:23px; margin-right:12px } .li-dif .wrap{ gap:44px } }
 
-/* Tableta tumbada y ordenador: el texto a la izquierda, el juego y el móvil a la derecha */
+/* Tableta tumbada y ordenador: el texto a la izquierda, el juego y el móvil a la derecha; los apartados, en la barra */
 @media(min-width:900px){
-  .va-3d .li-caps{ --alto:min(72svh, 720px); --cy:52svh; --w:min(46vw, 640px); --lejos:4.5vw }
+  .li-viaje{ --inicio:85; --paso:92 }
+  .va-3d .li-partes{ top:calc(9px + env(safe-area-inset-top, 0px)); left:50%; right:auto; width:auto; max-width:none; margin:0; padding:0; gap:18px; transform:translateX(-50%) }
+  .li-partes a{ font-size:15px }
+  .va-3d .li-escena{ --alto:min(72svh, 720px); --cy:53svh; --w:min(46vw, 640px); --lejos:4.5vw }
   .j-disco{ opacity:min(1, calc(var(--t) * 1.5)) }
-  .va-3d .li-cap + .li-cap{ margin-top:-6svh }
-  .j-cuerpo{ top:50%; height:calc(var(--alto) * 1.1) }
-  .va-3d .li-cap .li-hueco, .va-3d .li-encima{ left:71% }
-  .va-3d .li-pre{ inset:auto 56% calc(50% + 14px) var(--gut); text-align:left; font-size:clamp(46px, 5.4vw, 84px) }
-  .va-3d .li-res{ inset:calc(50% + 14px) 56% auto var(--gut); text-align:left; justify-items:start }
-  .li-num{ font-size:34px } .li-num b{ font-size:clamp(70px, 7.4vw, 112px) } .li-que{ font-size:21px; max-width:24ch }
+  .va-3d .li-sitio, .va-3d .li-cap .li-hueco, .va-3d .li-encima{ left:71% }
+  .va-3d .li-pre{ inset:auto 53% calc(50% + 10px) max(var(--gut), calc(50% - var(--wrap) / 2 + var(--gut))); text-align:left; font-size:clamp(42px, 4.6vw, 60px) }
+  .va-3d .li-res{ inset:calc(50% + 22px) 53% auto max(var(--gut), calc(50% - var(--wrap) / 2 + var(--gut))); min-height:0; text-align:left; justify-items:start }
+  .li-num{ font-size:32px } .li-num b{ font-size:clamp(64px, 6.2vw, 92px) } .li-que{ font-size:21px; max-width:26ch }
   .j-ficha{ font-size:16px; padding:13px 19px 14px } .j-ficha b{ font-size:26px }
-  .j-barra{ --g:32px } .j-marca{ font-size:16px } .j-marca b{ font-size:24px }
-  .va-3d .li-final .wrap{ grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:clamp(32px, 6vw, 96px); align-items:center; min-height:100svh }
-  .va-3d .li-final{ --alto:min(76svh, 760px) }
-  .va-3d .li-final .li-hueco{ order:2 }
+  .j-barra{ --g:32px } .j-marca, .j-grupo, .j-tope, .j-hoy{ font-size:16px } .j-marca b, .j-tope b, .j-hoy b{ font-size:32px } .j-grupo b{ font-size:42px }
+  .li-final .wrap{ grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:clamp(32px, 6vw, 96px); align-items:center; min-height:92svh }
+  .li-producto{ order:2; width:min(100%, 640px) }
+  html:not(.va-3d) .li-dicho{ grid-template-columns:minmax(0,1fr) auto; column-gap:60px; align-content:center } html:not(.va-3d) .li-foto{ grid-area:1 / 2 / span 4; margin:0 } html:not(.va-3d) .li-res{ align-self:start }
 }
 @media(min-width:1024px){
-  .li-hero{ min-height:100svh; padding-top:96px; display:grid; align-items:center }
+  .li-hero, .va-3d .li-hero{ min-height:100svh; padding-top:72px; display:grid; align-items:center }
+  .li-hero .wrap{ width:100% }
   .li-hero-in{ grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:64px; align-items:center }
-  .li-copy{ gap:24px; padding-bottom:60px }
-  .li-sub{ font-size:20px }
-  .li-label small{ font-size:15.5px }
-  .li-app::before{ width:760px; top:50%; transform:translate(-50%, -50%) }
-  .li-app .phone{ width:min(340px, calc((100svh - 190px) * .47)); --ry:-14deg; --rx:5deg }
+  .li-copy{ gap:20px }
+  .li-antes{ font-size:28px } .li-sub{ font-size:21px } .lista-page .li-title{ font-size:clamp(60px, 5.9vw, 88px) }
+  .li-app .phone{ width:min(340px, calc((100svh - 170px) * .47)); --ry:-14deg; --rx:5deg }
   html:not(.va-3d) .li-app{ max-height:none; overflow:visible; -webkit-mask-image:none; mask-image:none }
 }
