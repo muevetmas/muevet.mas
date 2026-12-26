@@ -3,13 +3,13 @@
    · El correo: un campo. Está escrito UNA vez en el HTML (#apuntate); el del final es una copia que se hace aquí
      ([data-lista-copia]), así el texto que se acepta es el mismo en los dos. Lo guarda lista.muevetmas.com
      (repo muevet-gestion, src/lista.js) y no manda nada.
-   · El plan Fundador (primer mes gratis), para las 100 primeras: cuántas van es el número de verdad (lista.muevetmas.com/cuantos) y al llenarse se quita solo.
+   · El plan Fundador, para las 100 primeras (la página ya no cuenta qué incluye: 27-dic): cuántas van es el número de verdad (lista.muevetmas.com/cuantos) y al llenarse se quita solo.
    · De dónde viene cada uno: ?de=reel-como, ?de=historia… y, sin marca, si llega desde Instagram o TikTok.
    Y llama al móvil en 3D (movil3d.js) cuando la página ya se ve.
    ════════════════════════════════════════════════════════════════ */
 (() => {
   'use strict';
-  const PERMISO_VERSION = 'lista-2026-12-25n';   // cámbiala si cambias la frase de .li-permiso o la de .li-label
+  const PERMISO_VERSION = 'lista-2026-12-27a';   // cámbiala si cambias la frase de .li-permiso o la de .li-label
   const MOVIL_3D = './movil3d.js?v=2026-12-25k';
 
   const d = document, raiz = d.documentElement, $ = (s, c = d) => c.querySelector(s), $$ = (s, c = d) => [...c.querySelectorAll(s)];
@@ -130,16 +130,14 @@
   }
   const plazas = ({ n, lleno }) => {
     dentro = lleno ? PLAZAS : n || 0; pintaPlazas();
-    if (lleno) { hayPlaza = false; $$('[data-fundador]').forEach((x) => { x.hidden = true; }); $$('[data-sin-plaza]').forEach((x) => { x.hidden = false; }); return; }
-    if (!(n >= 50)) return;   // arriba, solo cuando quedan pocas; el tablero lo cuenta antes
-    $$('.li-ya').forEach((x) => { x.textContent = `Quedan menos de ${PLAZAS - n}.`; x.hidden = false; });
+    if (lleno) { hayPlaza = false; $$('[data-fundador]').forEach((x) => { x.hidden = true; }); }
   };
   if (ejemplo) plazas({ n: ejemplo, lleno: ejemplo >= PLAZAS });
   else fetch(API + '/cuantos', { credentials: 'omit' }).then((x) => (x.ok ? x.json() : {})).then(plazas).catch(() => { /* sin número no se enseña nada */ });
 
   /* ── Apuntado: que se lo pase a alguien ── el menú de compartir del móvil y, si no lo hay, WhatsApp */
   $$('.li-pasa').forEach((b) => b.addEventListener('click', async () => {
-    const url = 'https://muevetmas.com/?de=amigos', text = 'La app MUEVET+ sale muy pronto.' + (hayPlaza ? ' Los 100 primeros tienen el primer mes gratis.' : '');
+    const url = 'https://muevetmas.com/?de=amigos', text = 'La app MUEVET+ sale muy pronto.';
     dispatchEvent(new CustomEvent('muevet:toque', { detail: 'Pasárselo a alguien' }));
     if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener');

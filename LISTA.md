@@ -76,8 +76,9 @@ estar en la app el día que salga.** Sin precios. Los números de la página son
   proteína. Hablar con ella todavía no está en la app: por eso lleva «En camino», «Ejemplo» y la nota de abajo. Cuando esté, se quitan
   la marca y la segunda frase de la nota. Lo que sí hace ya es analizar entrenos y recuperación.
 - **Nutrición**: en la app la persona pone su objetivo y apunta lo que lleva. La página no dice que la app haga dietas.
-- **El plan Fundador** (Víctor, 25-dic): el primer mes gratis, para los 100 primeros. Está en el texto que la
-  persona acepta, así que **la app tiene que darlo el día que salga**. Aquí no se dice ningún precio.
+- **El plan Fundador, para los 100 primeros**: desde el 27-dic la página no cuenta qué incluye (Víctor: «quita lo de primer mes gratis;
+  solo lo de avisarte cuando esté disponible en la App Store»). Se cuenta en las historias, y quien se apunta mientras queda plaza sigue
+  llevando `-fundador`: **la app tiene que dárselo**. Aquí no se dice ningún precio.
 
 ## El formulario
 
@@ -91,8 +92,8 @@ Con cada correo se guarda el texto que la persona tenía delante y `PERMISO_VERS
   El número está en dos sitios: `PLAZAS` en `lista.js` y en `src/lista.js` de `muevet-gestion`.
 - **El tablero** (`#plazas`): 100 fichas en 3D hechas con CSS. Las encendidas son personas de verdad: el número sale de
   `lista.muevetmas.com/cuantos`, que lo da hacia abajo a decenas y a partir de 11. Antes, o si el servidor no contesta, solo se
-  enciende la tuya y pone «100 plazas. Una es para ti.». **Nunca se pone un número a mano ni nombres.** Arriba, «Quedan menos de…»
-  sale desde 51 personas. En local, `?ejemplo=20`, `?ejemplo=50` y `?ejemplo=100` para mirarlo.
+  enciende la tuya y pone «100 plazas. Una es para ti.». **Nunca se pone un número a mano ni nombres.**
+  En local, `?ejemplo=20`, `?ejemplo=50` y `?ejemplo=100` para mirarlo.
 - **Pasárselo a alguien**: al apuntarse sale un botón que abre el menú de compartir (o WhatsApp) con `?de=amigos`.
 - **«Antes que nadie» es una promesa**: el correo con el enlace se manda antes de anunciar la salida en redes.
 
